@@ -7,6 +7,8 @@ dependencies = ["numpy", "pandas"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+# Ranker LightGBM (19 Des 2026). Versi dipatok di requirements/constraints-ranker.txt.
+ranker = ["lightgbm==4.6.0", "scipy==1.18.1"]
 # Embedding D13 (GPU). Versi transitif dipatok di requirements/constraints-embed.txt.
 embed = [
     "torch==2.14.1+cu132",

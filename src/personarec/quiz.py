@@ -57,8 +57,8 @@ class PersonalityKNN:
         self.Z_ = (P - self.mean_) / self.std_
         liked = train.loc[train["rating"] >= RELEVANT_THRESHOLD, ["userid", "movieId"]]
         self.items_ = np.array(sorted(liked["movieId"].unique()), dtype=np.int64)
-        L = np.zeros((len(self.users_), len(self.items_)), dtype=np.int32)
-        L[pd.Index(self.users_).get_indexer(liked["userid"]), pd.Index(self.items_).get_indexer(liked["movieId"])] = 1
+        L = np.zeros((len(self.users_), len(self.items_)), dtype=bool)
+        L[pd.Index(self.users_).get_indexer(liked["userid"]), pd.Index(self.items_).get_indexer(liked["movieId"])] = True
         self.L_ = L
         self.user_pos_ = {u: i for i, u in enumerate(self.users_)}
         return self
@@ -78,7 +78,7 @@ class PersonalityKNN:
 
     def scores(self, vector, self_id=None) -> pd.Series:
         nb = self.neighbors(vector, self_id)
-        s = self.L_[nb].sum(axis=0)
+        s = self.L_[nb].sum(axis=0, dtype=np.int64)
         nz = np.flatnonzero(s > 0)
         return pd.Series(s[nz], index=self.items_[nz])
 

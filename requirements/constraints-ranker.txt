@@ -1,0 +1,4 @@
+# Versi dipatok sama dengan ~/venvs/ecomrec (retail-two-stage-recsys), keputusan 19 Des 2026.
+lightgbm==4.6.0
+scipy==1.18.1
+numpy==2.5.5

@@ -1,5 +1,32 @@
 # Catatan perubahan
 
+## 19 Des 2026: konfirmasi penyetelan placebo
+
+- Keputusan Faisa ("Tetap begitu"): konfigurasi placebo dipilih sekali per segmen dari rata-rata 5 seed (tiap seed dengan permutasinya sendiri), dengan prosedur yang sama seperti hybrid, bukan per seed. Round tetap per seed. `configs/hybrid_frozen.json` sudah mengikuti ini, jadi tidak ada pelatihan ulang. Dicatat di `docs/hybrid.md`.
+
+## 19 Des 2026: perubahan butir 7 hybrid (penyetelan per mode)
+
+- Keputusan Faisa: hybrid, placebo (permutasi sendiri per seed), dan mode tanpa kepribadian masing-masing disetel per segmen, dengan grid, prosedur, kriteria (NDCG@10 semua item di V), dan early stopping yang sama.
+- Alasan: menyetel hanya hybrid merugikan placebo dan mode tanpa kepribadian di uji, sehingga selisih AC11 bisa terlihat lebih besar dari aslinya.
+- File beku run pertama digantikan. Keterbatasan (ranker K = 0 nyaris tidak belajar, recall kandidat rendah) tetap dicatat dan tidak diubah.
+- `scripts/run_hybrid_validation.py`: pemilihan per segmen × mode; model akhir memakai konfigurasi dan round masing-masing mode. Dijalankan ulang, dan `configs/hybrid_frozen.json` dibuat ulang (62 hash).
+- Hasil V: hybrid − placebo turun ke +0,0017 [−0,0040, +0,0075] (K = 0), +0,0016 (K = 5), dan +0,0021 (hangat). Semua intervalnya memuat 0. Rincian di `docs/hybrid.md`.
+
+## 19 Des 2026: hybrid divalidasi dan dibekukan (uji belum dijalankan)
+
+- `src/personarec/hybrid.py`: generator gabungan, fitur, label (rating × 2, `label_gain` = rating), partisi R/V/fold, `plan_fits`, ranker LambdaRank, `compact` (fitur float32), dan `verify_frozen`.
+- `src/personarec/quiz.py`: matriks "disukai" menjadi bool (hemat memori). Hasil validasi kuis dijalankan ulang dan identik.
+- `scripts/run_hybrid_validation.py`: grup latih dan validasi per seed (disimpan sementara di disk), pemilihan hiperparameter, perbandingan di V, 45 model akhir, dan `configs/hybrid_frozen.json` (62 hash).
+- `tests/test_hybrid.py`: 6 tes. Total tes 91.
+- Hasil V di `docs/hybrid.md`: hybrid lebih tinggi dari placebo di ketiga segmen (misalnya K = 0: +0,0103 [+0,0037, +0,0172]), **dengan bias optimistis besar**, karena round dan hiperparameter dipilih di V hanya untuk model asli. Ranker K = 0 berhenti di 2–42 round.
+
+## 19 Des 2026: keputusan ranker dan hybrid
+
+- Keputusan Faisa: tiga ranker LightGBM LambdaRank (K = 0, K = 5, hangat), top-50 per sumber, label = gain rating, data latih dari rating < T saja (R untuk latih, V untuk validasi), hiperparameter dipilih di V dan dipakai sama untuk placebo dan mode tanpa kepribadian, 5 seed (42–46), dan pembekuan di `configs/hybrid_frozen.json` sebelum uji. Uji menunggu commit dan izin terpisah.
+- Tafsiran PRD: K = 0 pada mode tanpa kepribadian = kandidat popularity saja.
+- Install disetujui: lightgbm 4.6.0 dan scipy 1.18.1 (versi `~/venvs/ecomrec`), dipatok di `requirements/constraints-ranker.txt`. Dry-run hanya menambah dua paket itu, tidak ada yang diganti; `pip check` bersih. Extra `ranker` ditambah di `pyproject.toml`.
+- Rincian di `docs/hybrid.md`.
+
 ## 19 Des 2026: generator kuis (validasi saja)
 
 - `src/personarec/quiz.py`: `PersonalityKNN`, `personality_map`, `placebo_map` (permutasi vektor utuh, per seed), `candidate_sources` (mode tanpa kepribadian tanpa kuis), dan `pseudo_cold_split`.
