@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 19 Des 2026: skrip uji utama (belum dijalankan)
+
+- Izin Faisa: "Lanjut uji utama".
+- `scripts/run_main_test.py`: urutan pengaman sebelum data dibaca adalah tolak run ulang, lalu `verify_frozen`, lalu hash input. Setelah itu skrip menjalankan AC11 dan 73 interval eksploratif dengan satu keluarga Holm (p-value bootstrap dua sisi), sensitivitas sebelum dan sesudah T, generator kuis di uji cold start, recall kandidat uji, dan cek reproduksi popularity.
+- `src/personarec/final_eval.py` (file baru; file yang di-hash tidak diubah) dan `tests/test_final_eval.py` (9 tes). Total tes 100.
+- Rincian dan dua hal yang perlu dicek sebelum commit (p-value untuk Holm, dan isi keluarga Holm) ada di `docs/main_test.md`. Data uji belum disentuh.
+
 ## 19 Des 2026: konfirmasi penyetelan placebo
 
 - Keputusan Faisa ("Tetap begitu"): konfigurasi placebo dipilih sekali per segmen dari rata-rata 5 seed (tiap seed dengan permutasinya sendiri), dengan prosedur yang sama seperti hybrid, bukan per seed. Round tetap per seed. `configs/hybrid_frozen.json` sudah mengikuti ini, jadi tidak ada pelatihan ulang. Dicatat di `docs/hybrid.md`.
