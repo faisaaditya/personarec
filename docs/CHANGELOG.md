@@ -1,5 +1,25 @@
 # Catatan perubahan
 
+## 19 Des 2026: baseline popularity
+
+- `src/personarec/metrics.py`: NDCG@K (gain = rating), Recall@K, HR@K, MAP@10, bootstrap persentil, dan bootstrap berpasangan untuk selisih.
+- `src/personarec/baselines.py`: `Popularity` (jumlah rating latih, seri dipecah movieId menaik, film yang dikeluarkan dari kandidat dibuang).
+- `src/personarec/evaluation.py`: `user_test_dict` (versi item terlihat) dan `evaluate` (memeriksa bahwa rekomendasi tidak memuat film yang dikeluarkan).
+- `scripts/run_popularity.py`: menjalankan baseline, memeriksa jumlah eligible terhadap PRD, dan menulis `data/processed/results_popularity_v6.json`.
+- `tests/test_metrics.py`: 13 tes (rumus dihitung tangan, bootstrap, tie-break, kebocoran waktu), total 51.
+- `docs/baseline_popularity.md`: tabel hasil per segmen dan versi.
+
+## 19 Des 2026: keputusan evaluasi baseline
+
+- Keputusan Faisa (sebelum angka metrik dihitung): skor popularity = jumlah rating latih, seri dipecah movieId menaik; NDCG dengan gain = rating, diskon log2(posisi + 1); versi item terlihat membuang film uji tak terlihat, kandidat tetap semua film; bootstrap 10.000 resample, persentil 95%, seed 42; definisi umum Recall, HR, dan MAP@10; katalog 35.196 film. D19 ditunda ke AC4, Holm ditunda sampai ada perbandingan. Rincian di `docs/baseline_popularity.md`.
+
+## 19 Des 2026: persiapan evaluasi (baseline popularity dimulai)
+
+- `src/personarec/evaluation.py`: set evaluasi per segmen (uji, film yang dikeluarkan dari kandidat, item terlihat, eligibility dua versi) dan pengaman data latih. Belum ada metrik.
+- `tests/test_evaluation.py`: 7 tes, total 38.
+- `docs/baseline_popularity.md`: status dan enam keputusan yang belum dijelaskan PRD (skor popularity, gain NDCG, versi item terlihat, bootstrap, metrik sekunder, katalog).
+- Jumlah eligible pada data asli cocok dengan PRD: 869/667 (hangat), 324/274 (cold start).
+
 ## 19 Des 2026: PRD mencatat deduplikasi
 
 - Keputusan Faisa: angka versi deduplikasi (869 / 489 / 1.944) menjadi angka resmi evaluasi dan dicatat di PRD.
