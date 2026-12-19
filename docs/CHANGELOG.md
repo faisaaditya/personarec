@@ -1,5 +1,17 @@
 # Catatan perubahan
 
+## 19 Des 2026: embedding D13
+
+- Install disetujui: torch 2.14.1+cu132, transformers 5.23.0, dan dependensinya (54 paket), semua dipatok ke versi `~/venvs/ai` lewat `requirements/constraints-embed.txt`. Extra `embed` ditambah di `pyproject.toml`.
+- `src/personarec/content.py`: teks film (genre + 20 tag teratas < T), embedding MiniLM (mean pooling, L2), dan pencarian tetangga terdekat eksak dengan numpy.
+- `scripts/make_embeddings_d13.py`: tahap GPU, AC8, dan cek kewajaran. 31.713 film; AC8 54,9% dari VRAM tersedia (lulus).
+- `tests/test_content.py`: 6 tes, total 65.
+
+## 19 Des 2026: keputusan embedding D13
+
+- Keputusan Faisa: embedding teks neural di GPU dari genre dan tag (< T, 20 tag teratas per film), model `all-MiniLM-L6-v2` dengan revisi dipatok, L2, numpy eksak tanpa FAISS (ditunda), ukur AC8. Dependensi `torch` dan `transformers` mengikuti versi di `~/venvs/ai`; install menunggu konfirmasi.
+- Cek lingkungan dan lisensi dicatat di `docs/embedding_d13.md`: torch 2.14.1+cu132 jalan di RTX 5060; model apache-2.0, model dasar mit; lisensi data latih model tidak tercantum di model card.
+
 ## 19 Des 2026: k ItemKNN ditetapkan
 
 - Keputusan Faisa: k = 20 dipakai apa adanya. k = 20 berada di batas bawah grid, dan skor validasi masih naik saat k mengecil, jadi nilai terbaik mungkin di bawah 20. Grid sengaja tidak diperluas karena angka uji sudah terlihat. Uji tidak dijalankan ulang. Dicatat di `docs/itemknn.md`.
