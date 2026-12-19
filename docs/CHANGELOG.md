@@ -1,5 +1,28 @@
 # Catatan perubahan
 
+## 19 Des 2026: generator kuis (validasi saja)
+
+- `src/personarec/quiz.py`: `PersonalityKNN`, `personality_map`, `placebo_map` (permutasi vektor utuh, per seed), `candidate_sources` (mode tanpa kepribadian tanpa kuis), dan `pseudo_cold_split`.
+- `scripts/run_quiz_validation.py`: memilih k pada pengguna pseudo-cold, lalu membandingkan kuis, placebo (seed 42), dan popularity. Data uji tidak disentuh.
+- `tests/test_quiz.py`: 6 tes. Total tes 85.
+- Hasil di `docs/quiz_candidates.md`: k = 100 (tengah grid). Pada validasi, NDCG@10 kuis 0,0485, placebo 0,0451, popularity 0,0461. Semua interval selisih memuat 0.
+
+## 19 Des 2026: keputusan generator kuis
+
+- Keputusan Faisa: generator kandidat kuis = kNN kepribadian (Euclidean ter-z-score, skor = jumlah tetangga dengan rating ≥ 4). k ∈ {10, 50, 100, 200, 500} dipilih lewat validasi pseudo-cold (20% pengguna hangat, seed 42) di dalam data latih. Placebo = permutasi vektor sifat antar 1.819 pengguna. Evaluasi pada data uji ditunda sampai hybrid dibekukan (melindungi AC11). Rincian di `docs/quiz_candidates.md`.
+
+## 19 Des 2026: AC1
+
+- `src/personarec/ac1.py`: ukuran genre per pengguna, OLS R² bertumpuk, uji omnibus permutasi, Spearman dengan peringkat vektor (tanpa scipy), bootstrap bermask, dan Holm.
+- `scripts/run_ac1.py`: memeriksa hash, menjalankan analisis pada data latih saja, dan menulis `data/processed/results_ac1_v6.json` (agregat).
+- `tests/test_ac1.py`: 6 tes. Total tes 79.
+- Hasil di `docs/ac1.md`: **AC1 positif.** Kedua uji omnibus p = 0,0001 (batas resolusi; Holm 0,0002), dengan efek kecil: R² berlebih +0,018 (porsi genre) dan +0,014 (deviasi rating). 16 dari 180 sel Spearman signifikan setelah Holm, |ρ| ≤ 0,19, terutama agreeableness.
+
+## 19 Des 2026: keputusan AC1
+
+- Keputusan Faisa: AC1 dikerjakan sebelum generator kuis, sesuai urutan PRD. Rencana generator kuis disimpan, belum disetujui.
+- Ke-13 pilihan AC1 disetujui: data latih saja; 18 genre 32M; porsi genre dan deviasi rating (≥ 5 film per sel); dua uji omnibus permutasi (rata-rata R² OLS, 10.000 permutasi, seed 42); positif jika setidaknya satu p < 0,05 setelah Holm atas dua uji; 180 Spearman deskriptif. Rincian di `docs/ac1.md`, ditulis sebelum data dibaca.
+
 ## 19 Des 2026: kandidat konten
 
 - `src/personarec/content.py`: `ContentRecommender` (profil = rata-rata embedding N film terakhir ber-embedding, L2; skor cosine dengan einsum; seri movieId; pengisi popularity).

@@ -14,6 +14,8 @@ Data mentah tidak ada di repo (lihat Aturan data di PRD). Letakkan berkas beriku
 ~/venvs/personarec/bin/python scripts/run_itemknn.py     # ItemKNN, lihat docs/itemknn.md
 ~/venvs/personarec/bin/python scripts/make_embeddings_d13.py  # GPU; butuh extra 'embed', lihat docs/embedding_d13.md
 ~/venvs/personarec/bin/python scripts/run_content.py      # kandidat konten D13, lihat docs/content_candidates.md
+~/venvs/personarec/bin/python scripts/run_ac1.py          # AC1 (data latih saja), lihat docs/ac1.md
+~/venvs/personarec/bin/python scripts/run_quiz_validation.py  # generator kuis, validasi saja; lihat docs/quiz_candidates.md
 ~/venvs/personarec/bin/python -m pytest -q
 ```
 
