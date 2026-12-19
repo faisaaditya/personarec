@@ -1,5 +1,21 @@
 # Catatan perubahan
 
+## 19 Des 2026: k ItemKNN ditetapkan
+
+- Keputusan Faisa: k = 20 dipakai apa adanya. k = 20 berada di batas bawah grid, dan skor validasi masih naik saat k mengecil, jadi nilai terbaik mungkin di bawah 20. Grid sengaja tidak diperluas karena angka uji sudah terlihat. Uji tidak dijalankan ulang. Dicatat di `docs/itemknn.md`.
+
+## 19 Des 2026: ItemKNN
+
+- `src/personarec/baselines.py`: `ItemKNN` (cosine biner per blok; tetangga disimpan sampai 200; `set_k`; pengisi popularity).
+- `src/personarec/evaluation.py`: `validation_split` (validasi temporal di dalam data latih) dan `history_from`.
+- `scripts/run_itemknn.py`: memilih k di validasi, fit ulang, evaluasi sekali, dan menghitung selisih berpasangan dengan popularity (eksploratif).
+- `tests/test_itemknn.py`: 8 tes, total 59.
+- Hasil di `docs/itemknn.md`: k = 20 terpilih (tepi bawah grid). Hangat setara dengan popularity; pada cold start K = 5, NDCG@10 lebih rendah dari popularity.
+
+## 19 Des 2026: keputusan ItemKNN
+
+- Keputusan Faisa: ItemKNN dibuat baru di repo ini (bukan dari skripsi), dengan sembilan pilihan di `docs/itemknn.md`: cosine biner, skor biner, k ∈ {20, 50, 100, 200} dipilih lewat validasi temporal di dalam data latih, K = 0 tidak berlaku, daftar pendek diisi popularity, numpy dan pandas saja. Hasilnya eksploratif.
+
 ## 19 Des 2026: baseline popularity
 
 - `src/personarec/metrics.py`: NDCG@K (gain = rating), Recall@K, HR@K, MAP@10, bootstrap persentil, dan bootstrap berpasangan untuk selisih.

@@ -103,3 +103,26 @@ def evaluate(recommend, es: EvalSet, version: str, k: int = 10) -> tuple[pd.Data
         recs_all[u] = recs
         rows.append({"userid": u, **{name: f(recs, tests[u]) for name, f in METRICS.items()}})
     return pd.DataFrame(rows), recs_all
+
+
+def validation_split(split: Split, q: float = 0.8) -> tuple[Split, pd.DataFrame]:
+    """Split validasi di dalam data latih saja (pemilihan hiperparameter, docs/itemknn.md).
+
+    T_val = kuantil q timestamp latih; fit pada t < T_val; uji validasi = 5 rating
+    terakhir dengan T_val <= t < T. Hanya ``training_ratings(split)`` yang dibaca, jadi
+    rating >= T dan rating pengguna cold start tidak pernah tersentuh.
+    Mengembalikan (split validasi, rating latih) untuk ``build_eval_sets``.
+    """
+    import numpy as np
+
+    from personarec.split import apply_split, compute_T
+
+    tr = training_ratings(split)
+    t_val = compute_T(tr, q)
+    users = np.array(sorted(tr["userid"].unique()), dtype=object)
+    return apply_split(tr, np.array([], dtype=object), users, t_val), tr
+
+
+def history_from(df: pd.DataFrame) -> dict:
+    """userid -> list movieId (riwayat untuk model berbasis item)."""
+    return {u: g["movieId"].tolist() for u, g in df.groupby("userid")}

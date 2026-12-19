@@ -11,6 +11,7 @@ Data mentah tidak ada di repo (lihat Aturan data di PRD). Letakkan berkas beriku
 ~/venvs/personarec/bin/python scripts/make_split_v6.py   # split v6 beku, lihat docs/split_v6.md
 ~/venvs/personarec/bin/python scripts/check_dedup_v6.py  # split tetap + dampak deduplikasi
 ~/venvs/personarec/bin/python scripts/run_popularity.py  # baseline popularity, lihat docs/baseline_popularity.md
+~/venvs/personarec/bin/python scripts/run_itemknn.py     # ItemKNN, lihat docs/itemknn.md
 ~/venvs/personarec/bin/python -m pytest -q
 ```
 
