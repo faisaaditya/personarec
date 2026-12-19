@@ -1,0 +1,13 @@
+[project]
+name = "personarec"
+version = "0.1.0"
+description = "PersonaRec: rekomendasi film two-stage dengan kuis kepribadian (lihat docs/PRD.md)"
+requires-python = ">=3.12"
+dependencies = ["numpy", "pandas"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
