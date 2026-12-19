@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 19 Des 2026: uji utama dijalankan sekali
+
+- Izin Faisa: "Sudah commit, jalankan" (commit 2ab2fd1). Kedua cara hitung Holm dipakai apa adanya. Guard lolos, dan popularity mereproduksi angka sebelumnya.
+- **AC11 tidak lulus:** hybrid − placebo, K = 0, semua item, NDCG@10 = −0,0010 [−0,0057, +0,0037], n = 324.
+- Eksploratif: tidak ada dari 73 interval yang signifikan setelah Holm (p_Holm terkecil 0,131). Hybrid − popularity pada K = 5 di atas 0 hanya tanpa koreksi. Recall kandidat uji 0,14–0,17.
+- Hasil lengkap dan ketegangan dengan AC1 dicatat di `docs/main_test.md`. Tidak ada penyetelan atau run ulang.
+
 ## 19 Des 2026: skrip uji utama (belum dijalankan)
 
 - Izin Faisa: "Lanjut uji utama".

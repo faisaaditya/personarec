@@ -150,4 +150,4 @@ Recall kandidat tidak berubah (lihat run pertama).
 - **Keterbatasan (tetap, tidak diubah):**
   - Ranker hybrid K = 0 nyaris tidak belajar: early stopping di 2–7 round untuk 4 dari 5 seed, dengan konfigurasi di tepi grid.
   - Recall kandidat gabungan untuk film relevan hanya 0,24–0,29.
-- Uji belum dijalankan. Skrip uji sudah ditulis (`scripts/run_main_test.py`, lihat `docs/main_test.md`) dan menunggu commit Faisa.
+- Uji sudah dijalankan sekali pada 19 Des 2026. AC11 tidak lulus: −0,0010 [−0,0057, +0,0037]. Rincian di `docs/main_test.md`.
