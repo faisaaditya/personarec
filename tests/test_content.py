@@ -68,3 +68,22 @@ def test_nearest_exact_with_tiebreak():
     nn = C.nearest(e, ids, query=50, k=3)
     assert nn["movieId"].tolist() == [20, 40, 30]    # seri (sim 1) -> movieId menaik
     assert 50 not in nn["movieId"].tolist()
+
+
+def test_identical_texts_get_identical_vectors():
+    calls = []
+
+    def fake(texts, **kw):
+        calls.append(list(texts))
+        rng = np.random.default_rng(len(calls))
+        # vektor bergantung posisi batch: teks sama di posisi berbeda akan berbeda kalau di-embed dua kali
+        e = np.array([[len(t), i * 1e-8 + rng.random() * 1e-8] for i, t in enumerate(texts)], dtype=np.float32)
+        return e, {"device": "fake"}
+
+    texts = ["Genres: Drama.", "Genres: Comedy.", "Genres: Drama.", "Tags: x.", "Genres: Drama."]
+    emb, info = C.embed_unique(texts, embed_fn=fake, device="cpu")
+    assert calls == [["Genres: Drama.", "Genres: Comedy.", "Tags: x."]]       # sekali per teks unik
+    assert info["n_texts"] == 5 and info["n_unique_texts"] == 3
+    assert emb.shape == (5, 2)
+    assert np.array_equal(emb[0], emb[2]) and np.array_equal(emb[0], emb[4])
+    assert not np.array_equal(emb[0], emb[1])

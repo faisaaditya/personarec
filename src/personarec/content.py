@@ -111,6 +111,22 @@ def embed_texts(texts, device: str = "cuda", batch_size: int = 256) -> tuple[np.
     return np.vstack(out).astype(np.float32), info
 
 
+def embed_unique(texts, embed_fn=None, **kw) -> tuple[np.ndarray, dict]:
+    """Embedding per film dengan satu vektor per teks unik (perubahan 19 Des 2026).
+
+    Setiap teks unik di-embed sekali (urutan kemunculan pertama), lalu vektornya dipakai
+    untuk semua film dengan teks itu. Tanpa ini, teks identik di batch GPU berbeda bisa
+    mendapat vektor yang berbeda ~1e-8, sehingga seri tidak dipecah movieId.
+    ``embed_fn`` default ``embed_texts``; ``kw`` diteruskan kepadanya.
+    """
+    texts = pd.Series(list(texts), dtype=object)
+    codes, uniq = pd.factorize(texts, sort=False)
+    fn = embed_texts if embed_fn is None else embed_fn
+    u_emb, info = fn(list(uniq), **kw)
+    info = dict(info, n_texts=int(len(texts)), n_unique_texts=int(len(uniq)))
+    return u_emb[codes], info
+
+
 def nearest(emb: np.ndarray, ids: np.ndarray, query, k: int = 10) -> pd.DataFrame:
     """Tetangga terdekat eksak (cosine = inner product, vektor L2-normal).
     Seri: kemiripan menurun lalu movieId menaik. Film query tidak diikutkan."""
@@ -119,3 +135,82 @@ def nearest(emb: np.ndarray, ids: np.ndarray, query, k: int = 10) -> pd.DataFram
     s = emb @ emb[qi]
     df = pd.DataFrame({"movieId": ids, "sim": s}).drop(index=qi)
     return df.sort_values(["sim", "movieId"], ascending=[False, True], kind="mergesort").head(k).reset_index(drop=True)
+
+
+class ContentRecommender:
+    """Kandidat konten dari embedding D13 (keputusan 19 Des 2026, docs/content_candidates.md).
+
+    - Profil = rata-rata embedding N film terakhir riwayat yang punya embedding (bobot
+      biner), lalu dinormalisasi L2. Film tanpa embedding dilewati. ``n_history=None``
+      berarti semua film riwayat.
+    - Skor = cosine (inner product) dengan semua film ber-embedding; film tanpa
+      embedding tidak pernah jadi kandidat. Seri: skor menurun lalu movieId menaik.
+    - Pengguna tanpa profil, atau daftar yang kurang dari n, diisi urutan popularity
+      dari data fit (``fit``), dan jumlahnya dikembalikan.
+
+    Riwayat harus urut waktu (lama -> baru), seperti ``evaluation.history_from``.
+    Hanya ``fit`` yang membaca rating (untuk pengisi popularity).
+    """
+
+    def __init__(self, emb: np.ndarray, ids, n_history: int | None = None):
+        ids = np.asarray(ids, dtype=np.int64)
+        if emb.ndim != 2 or len(emb) != len(ids):
+            raise ValueError("bentuk embedding dan ids tidak cocok")
+        if len(np.unique(ids)) != len(ids):
+            raise ValueError("movieId ganda di ids")
+        order = np.argsort(ids, kind="stable")                # urut movieId menaik
+        self.ids_ = ids[order]
+        self.emb_ = np.ascontiguousarray(emb[order], dtype=np.float64)
+        self.pos_ = {int(m): i for i, m in enumerate(self.ids_)}
+        self.n_history = n_history
+
+    def fit(self, train: pd.DataFrame, catalog) -> "ContentRecommender":
+        from personarec.baselines import Popularity
+
+        extra = set(self.ids_.tolist()) - set(catalog)
+        if extra:
+            raise ValueError(f"{len(extra)} film ber-embedding tidak ada di katalog")
+        self.popularity_ = Popularity().fit(train, catalog)
+        return self
+
+    def set_n_history(self, n: int | None) -> "ContentRecommender":
+        if n is not None and n < 1:
+            raise ValueError(n)
+        self.n_history = n
+        return self
+
+    def profile(self, history) -> np.ndarray | None:
+        pos = [self.pos_[m] for m in history if m in self.pos_]
+        if self.n_history is not None:
+            pos = pos[-self.n_history:]
+        if not pos:
+            return None
+        p = self.emb_[pos].mean(axis=0)
+        norm = np.linalg.norm(p)
+        return p / norm if norm > 0 else None
+
+    def recommend(self, history, excluded, n: int = 10) -> tuple[list, int]:
+        """(top-n, jumlah film pengisi dari popularity)."""
+        out = []
+        p = self.profile(history)
+        if p is not None:
+            # einsum: hasil per baris tidak bergantung posisi baris (matmul BLAS bisa
+            # berbeda ~1e-16 untuk vektor identik), sehingga seri dipecah movieId.
+            s = np.einsum("ij,j->i", self.emb_, p)
+            order = np.lexsort((self.ids_, -s))               # kunci terakhir = utama
+            for i in order:
+                m = int(self.ids_[i])
+                if m not in excluded:
+                    out.append(m)
+                    if len(out) == n:
+                        break
+        n_fill = 0
+        if len(out) < n:
+            taken = set(out) | set(excluded)
+            for m in self.popularity_.ranking_:
+                if m not in taken:
+                    out.append(int(m))
+                    n_fill += 1
+                    if len(out) == n:
+                        break
+        return out, n_fill

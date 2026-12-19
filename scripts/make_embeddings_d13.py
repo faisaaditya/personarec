@@ -50,7 +50,13 @@ def main() -> int:
     }
     print("Cakupan:", cov)
 
-    emb, info = C.embed_texts(texts["text"].tolist(), device="cuda", batch_size=256)
+    # satu vektor per teks unik (perubahan 19 Des 2026, docs/embedding_d13.md)
+    emb, info = C.embed_unique(texts["text"].tolist(), device="cuda", batch_size=256)
+    _, inv = np.unique(emb, axis=0, return_inverse=True)
+    n_vec = int(inv.max() + 1)
+    if n_vec != cov["distinct_texts"]:
+        print(f"Vektor berbeda {n_vec} != teks unik {cov['distinct_texts']}. Berhenti.")
+        return 1
     used = max(info["vram_peak_reserved_mib"], info["vram_device_used_by_stage_mib"])
     ac8 = {"available_mib": info["vram_free_before_mib"], "peak_mib": used,
            "ratio": used / info["vram_free_before_mib"], "limit": AC8_LIMIT}
@@ -60,7 +66,7 @@ def main() -> int:
 
     # cek: norma, CPU vs GPU
     norms = np.linalg.norm(emb, axis=1)
-    cpu, _ = C.embed_texts(texts["text"].tolist()[:64], device="cpu", batch_size=64)
+    cpu, _ = C.embed_unique(texts["text"].tolist()[:64], device="cpu", batch_size=64)
     cpu_gpu_min_cos = float((cpu * emb[:64]).sum(axis=1).min())
     print(f"Norma [{norms.min():.6f}, {norms.max():.6f}]; cos CPU vs GPU minimum (64 film): {cpu_gpu_min_cos:.6f}; "
           f"teks terpotong: {info['n_truncated']}")
@@ -87,7 +93,8 @@ def main() -> int:
         "T_epoch_seconds": T, "max_tags": C.MAX_TAGS, "max_tokens": C.MAX_TOKENS,
         "input_sha256": {n: PRD_INPUT_SHA256[n] for n in ("movies.csv", "tags.csv")},
         "coverage": cov, "embed_info": info, "ac8": ac8,
-        "checks": {"norm_min": float(norms.min()), "norm_max": float(norms.max()), "cpu_gpu_min_cos_64": cpu_gpu_min_cos},
+        "checks": {"norm_min": float(norms.min()), "norm_max": float(norms.max()), "cpu_gpu_min_cos_64": cpu_gpu_min_cos,
+                   "distinct_vectors": n_vec, "one_vector_per_text": True},
         "sanity_neighbors": sanity, "seconds": round(time.time() - t0, 1),
         "versions": {"torch": __import__("torch").__version__, "transformers": __import__("transformers").__version__},
     }

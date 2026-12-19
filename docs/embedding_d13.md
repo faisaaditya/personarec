@@ -54,7 +54,7 @@ Dijalankan dengan `scripts/make_embeddings_d13.py`, 32 detik. Keluaran ada di `d
 - **Cakupan** sama dengan perhitungan awal: 31.713 film diberi embedding.
   - 15.678 film punya tag sebelum T, 16.035 hanya genre, 62 hanya tag.
   - 3.483 film tanpa embedding: 2.294 karena D14, dan 1.189 tanpa genre maupun tag.
-- **Teks unik:** hanya 15.404. Film yang hanya punya genre dengan kombinasi genre yang sama mendapat vektor identik, dan serinya dipecah movieId.
+- **Teks unik:** hanya 15.404. Kalimat awal di sini menyebut film dengan teks sama mendapat vektor identik; itu ternyata tidak benar untuk run pertama (lihat bagian perubahan di bawah).
 - **AC8: lulus.** Puncak 3.862 MiB dari 7.032 MiB VRAM tersedia, yaitu 54,9% (batas 80%).
   - Puncak diambil dari nilai terbesar antara `max_memory_reserved` torch dan pemakaian tingkat perangkat. Pemakaian tingkat perangkat dihitung dari selisih VRAM bebas sebelum dan sesudah tahap, sehingga konteks CUDA ikut terhitung.
   - Tensor yang benar-benar dialokasikan torch hanya 1.230 MiB.
@@ -70,3 +70,22 @@ Dijalankan dengan `scripts/make_embeddings_d13.py`, 32 detik. Keluaran ada di `d
   - LOTR Fellowship → Two Towers, Return of the King, LOTR 1978, dua film Hobbit.
   - Pulp Fiction → Sin City, Jackie Brown, Grindhouse, Reservoir Dogs, A Clockwork Orange.
   - **Shawshank → Hard Rain, Along Came a Spider, High Crimes, Kiss the Girls, Thick as Thieves.** Kelimanya film Morgan Freeman bergenre Crime/Drama. Tag aktor seperti "morgan freeman" mendominasi kemiripan, sementara tema film (penjara, harapan) kalah. Ini keterbatasan representasi genre+tag (D13), dicatat untuk evaluasi kandidat konten.
+
+## Perubahan: satu vektor per teks unik (Faisa, 19 Des 2026)
+
+**Temuan.** Saat menyiapkan kandidat konten, pemeriksa seri di `scripts/run_content.py` menghentikan run sebelum validasi dimulai. Embedding run pertama memberi 15.753 vektor berbeda untuk 15.404 teks unik.
+- 349 kelompok teks identik, yang mencakup 15.388 film (kebanyakan film yang hanya punya genre), mendapat vektor yang berbeda sampai 4,5e-8 (cosine ≥ 0,99999984).
+- Penyebabnya: teks yang sama diproses di batch GPU yang berbeda, dengan panjang padding yang berbeda, sehingga pembulatan floating point-nya berbeda.
+- Akibatnya, urutan film yang seharusnya seri (butir 8: seri dipecah movieId menaik) ditentukan oleh noise numerik.
+- Pada 613 pengguna validasi kandidat konten (data latih saja), isi top-10 berubah untuk 0 sampai 3 pengguna, tergantung N.
+
+**Keputusan (pilihan A).** Setiap teks unik di-embed sekali, dan vektornya dipakai untuk semua film dengan teks itu (`content.embed_unique`). Alternatif lain yang tidak dipilih: membiarkannya sebagai keterbatasan, atau membulatkan skor (ambang baru).
+
+**Run ulang (19 Des 2026, 51 detik):**
+- 15.404 teks di-embed, menghasilkan 15.404 vektor berbeda. Skrip berhenti kalau dua angka ini tidak sama.
+- Cakupan tidak berubah (31.713 film).
+- **AC8 tetap lulus:** puncak 3.862 MiB dari 7.032 MiB (54,9%). Torch mengalokasikan 1.235 MiB.
+- Norma semua vektor 1. CPU vs GPU: cosine minimum 1,000000. 2 teks dipotong.
+- Tetangga kewajaran sama persis dengan run pertama.
+- Selisih terhadap run pertama paling besar 4,5e-8 per komponen (cosine minimum 0,9999998).
+- Tes baru: `tests/test_content.py::test_identical_texts_get_identical_vectors`.

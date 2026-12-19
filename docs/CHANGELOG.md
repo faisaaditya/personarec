@@ -1,5 +1,23 @@
 # Catatan perubahan
 
+## 19 Des 2026: kandidat konten
+
+- `src/personarec/content.py`: `ContentRecommender` (profil = rata-rata embedding N film terakhir ber-embedding, L2; skor cosine dengan einsum; seri movieId; pengisi popularity).
+- `scripts/run_content.py`: pemeriksaan seri, validasi N, evaluasi sekali, dan selisih berpasangan dengan popularity dan ItemKNN k = 20 (eksploratif). Hasil di `data/processed/results_content_v6.json`.
+- `tests/test_content_recommender.py`: 7 tes. Total tes 73.
+- Hasil di `docs/content_candidates.md`: N = 5 terpilih (tepi bawah grid). NDCG@10 uji hangat 0,0025 dan cold start K = 5 0,0014, jauh di bawah popularity dan ItemKNN; semua interval selisih tidak memuat 0.
+
+## 19 Des 2026: embedding D13 dibuat ulang (satu vektor per teks unik)
+
+- Temuan: teks identik di batch GPU berbeda mendapat vektor berbeda sampai 4,5e-8 (15.753 vektor untuk 15.404 teks), sehingga seri tidak dipecah movieId.
+- Keputusan Faisa (pilihan A): setiap teks unik di-embed sekali, dan vektornya dipakai untuk semua film dengan teks itu. Ditambahkan `content.embed_unique`. `scripts/make_embeddings_d13.py` sekarang berhenti kalau jumlah vektor berbeda tidak sama dengan jumlah teks unik.
+- Run ulang: 15.404 vektor berbeda. AC8 54,9% (lulus, tidak berubah). Tes baru untuk teks identik. Rincian di `docs/embedding_d13.md`.
+- `ContentRecommender` menghitung skor dengan einsum, bukan matmul, karena matmul BLAS memberi skor berbeda sekitar 4e-16 untuk vektor identik.
+
+## 19 Des 2026: keputusan kandidat konten
+
+- Keputusan Faisa: kesebelas pilihan kandidat konten disetujui apa adanya. Profil = rata-rata embedding D13 riwayat (biner, L2); N ∈ {5, 20, 50, semua} dipilih lewat validasi temporal di dalam data latih; film tanpa embedding dilewati dan bukan kandidat; numpy eksak; K = 0 tidak berlaku; pelaporan eksploratif terhadap popularity dan ItemKNN. Rincian di `docs/content_candidates.md`.
+
 ## 19 Des 2026: embedding D13
 
 - Install disetujui: torch 2.14.1+cu132, transformers 5.23.0, dan dependensinya (54 paket), semua dipatok ke versi `~/venvs/ai` lewat `requirements/constraints-embed.txt`. Extra `embed` ditambah di `pyproject.toml`.
