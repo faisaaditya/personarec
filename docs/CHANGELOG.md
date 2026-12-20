@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 20 Des 2026: AC3 dijalankan sekali
+
+- Reproduksi lolos: hybrid hangat 0,0190 dan ItemKNN 0,0209.
+- Hasil aturan: hybrid − ItemKNN tidak terbukti lebih baik (−0,0019 [−0,0073, +0,0034] untuk semua item). Hybrid − SASRec masuk "hybrid lebih baik" (+0,0091 [+0,0055, +0,0129]).
+- **Peringatan:** SASRec gagal belajar pada 3 dari 5 seed, karena early stopping (patience 10) berhenti di dataran awal. Dua seed yang sempat belajar (NDCG@10 sekitar 0,023) justru di atas hybrid. Jadi klaim hybrid > SASRec tidak boleh dipakai.
+- Keputusan Faisa ("Catat tanpa kesimpulan"): hybrid vs SASRec **tidak disimpulkan**, tanpa run ulang atau penyetelan baru. Hasil aturan dicatat apa adanya. Klaim itu tidak masuk README atau CV. Hybrid vs ItemKNN tetap "tidak terbukti lebih baik".
+- AC8 lulus: 630 MiB (9,0%). Rincian di `docs/ac3.md`.
+
 ## 20 Des 2026: keputusan AC3 (sebelum run)
 
 - Temuan: skripsi tidak punya kode SASRec (angka v1 hanya dikutip). SASRec di sini adalah implementasi ulang Kang dan McAuley 2018 dengan setelan asli ML-1M.

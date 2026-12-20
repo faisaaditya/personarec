@@ -51,6 +51,50 @@ Butir 1–8 usulan disetujui apa adanya.
 - **Urutan dalam run:** hybrid dan ItemKNN direproduksi lebih dulu. SASRec baru dilatih kalau reproduksi lolos.
 - **Waktu:** pada data sintetis berukuran sama, setiap pemanggilan `fit` butuh sekitar 35 detik untuk persiapan, lalu sekitar 2 detik per epoch. Puncak VRAM sekitar 0,5 GB. Kasus terburuk (5 × 200 epoch plus evaluasi validasi) diperkirakan sekitar 45 menit.
 
+## Hasil (20 Des 2026, run 19:15–19:26, 10 menit; dari a0eed01)
+
+Hasil agregat ada di `data/processed/results_ac3_v6.json`, tanpa userid. Run berjalan sebagai proses terpisah (setsid). Tidak ada run ulang atau penyetelan. Pengaman lolos, dan hybrid hangat serta ItemKNN mereproduksi angka sebelumnya dengan tepat (0,0190 dan 0,0209).
+
+### Aturan yang ditetapkan sebelum run (Holm atas 4 interval NDCG@10)
+
+| Perbandingan | Selisih [interval 95%] | p_Holm | Hasil aturan |
+| --- | --- | --- | --- |
+| Hybrid − SASRec, semua item (n = 869) | +0,0091 [+0,0055, +0,0129] | < 0,001 | hybrid lebih baik |
+| Hybrid − SASRec, item terlihat (n = 667) | +0,0131 [+0,0077, +0,0187] | < 0,001 | hybrid lebih baik |
+| Hybrid − ItemKNN, semua item | −0,0019 [−0,0073, +0,0034] | 0,93 | tidak terbukti lebih baik |
+| Hybrid − ItemKNN, item terlihat | −0,0031 [−0,0117, +0,0051] | 0,93 | tidak terbukti lebih baik |
+
+NDCG@10, semua item: hybrid 0,0190, SASRec 0,0098, ItemKNN 0,0209, popularity 0,0217.
+
+NDCG@10, item terlihat: hybrid 0,0277, SASRec 0,0146, ItemKNN 0,0308, popularity 0,0321.
+
+### Peringatan utama: SASRec gagal belajar pada 3 dari 5 seed
+
+- Epoch terbaik di validasi per seed: 113, 10, 7, 108, dan 3.
+- NDCG@10 validasi terbaik per seed: 0,0335, 0,0010, 0,0005, 0,0328, dan 0,0017.
+- Kurva validasi semua seed berada di dekat nol selama puluhan epoch pertama. Seed 42 dan 45 baru naik setelah sekitar 100 epoch. Seed 43, 44, dan 46 dihentikan oleh early stopping (patience 10) saat masih di dataran awal itu.
+- NDCG@10 uji per seed (semua item): 0,0232, 0,0017, 0,0000, 0,0239, 0,0004.
+  - Dua seed yang sempat belajar **lebih tinggi** dari hybrid (0,0190) dan ItemKNN (0,0209).
+  - Tiga seed lainnya mendekati nol.
+- **Akibatnya, "hybrid lebih baik dari SASRec" sebagian besar berasal dari kegagalan prosedur pelatihan SASRec** (patience 10 terlalu pendek untuk awal yang lambat), bukan dari keunggulan hybrid. Hasil aturan dicatat apa adanya, tetapi **tidak boleh diklaim** di README atau CV.
+- Perbaikan apa pun, misalnya patience lebih panjang, warmup, atau jumlah epoch tetap, berarti penyetelan baru dan uji kedua pada data uji yang sama. Itu keputusan Faisa dan tidak dilakukan di sini.
+
+### Lainnya
+
+- **SASRec vs ItemKNN (informasi):** −0,0110 [−0,0154, −0,0070] untuk semua item. Angka ini terpengaruh peringatan di atas.
+- **Hybrid vs popularity** di segmen hangat: −0,0028 [−0,0086, +0,0028], sama dengan uji utama.
+- **AC8 lulus:** puncak 630 MiB dari 7.032 MiB (9,0%).
+- **Bacaan:** untuk pengguna hangat, hybrid tidak lebih baik dari ItemKNN maupun popularity.
+
+### Keputusan Faisa (20 Des 2026): "Catat tanpa kesimpulan"
+
+- **Hybrid vs SASRec: TIDAK DISIMPULKAN.**
+  - Hasil aturan ("hybrid lebih baik", di tabel di atas) tetap dicatat apa adanya. Hasil itu tidak dipakai sebagai temuan, karena early stopping menghentikan 3 dari 5 seed saat skor validasinya masih di dekat nol.
+  - Dua seed yang terus belajar mencapai NDCG@10 uji sekitar 0,023. Angka ini hanya petunjuk, bukan hasil.
+  - Klaim "hybrid lebih baik dari SASRec" tidak boleh masuk README atau CV.
+- **Hybrid vs ItemKNN:** tidak terbukti lebih baik. Kesimpulan ini tetap berlaku.
+- Tidak ada run ulang, penyetelan baru, atau pembukaan ulang data uji.
+
 ## Status
 
-Kode dan tes (`src/personarec/sasrec.py`, `scripts/run_ac3.py`, `tests/test_sasrec.py`; 8 tes, total 128) sudah ditulis, tetapi belum dijalankan. Data belum dibaca. Menunggu commit dan izin Faisa.
+Selesai (run sekali dari a0eed01). Hybrid vs SASRec dicatat tanpa kesimpulan (keputusan Faisa); hybrid vs ItemKNN tidak terbukti lebih baik.
