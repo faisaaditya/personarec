@@ -32,7 +32,7 @@ Faisa: "semua dipakai, dan README dalam bahasa Inggris seperti repo e-commerce".
 - **Kapan run:** `verify_frozen` butuh working tree bersih, jadi build hanya bisa jalan setelah commit dan izin Faisa. Build deterministik dan bukan evaluasi, jadi tidak ada penanda run-sekali. Perkiraan waktu di bawah 5 menit.
 - Film tanpa judul di `movies.csv` (32M) ditampilkan sebagai "title unavailable" dan jumlahnya dicatat di `meta` serta dilaporkan.
 - Keluaran: `data/processed/demo/profiles.json` dan salinan `index.html`. Buka dengan `~/venvs/personarec/bin/python -m http.server -d data/processed/demo 8000`.
-- **Tidak dicek di browser:** di mesin ini tidak ada browser headless atau Node, dan tidak ada yang dipasang. JS halaman hanya diperiksa dengan membaca kodenya. Faisa perlu mencoba halaman saat membuka demo lokal.
+- **Tidak dicek di browser dari mesin ini:** tidak ada browser headless atau Node, dan tidak ada yang dipasang. Faisa sudah mencoba halaman di browser (lihat "Hasil build").
 
 ## Rincian yang perlu dicek Faisa sebelum commit
 
@@ -45,11 +45,17 @@ PRD tidak merinci tiga hal berikut. Saya memakai pilihan di bawah, tetapi Faisa 
    - pasangan per sifat: extraversion 1/6, agreeableness 7/2, conscientiousness 3/8, emotional stability 9/4, openness 5/10;
    - skor sifat = rata-rata dua butir.
    Kecocokan dengan data cukup kuat: skor di `personality-data.csv` bernilai 1–7 dengan langkah 0,5, sesuai rata-rata dua butir. Tetapi itu tidak membuktikan pemetaan butirnya. Pemetaan harus dicek ke paper atau halaman Gosling sebelum build dipakai untuk rekaman.
+   **Sudah dicek 20 Des 2026** (lihat "Lisensi" di bawah): teks butir, urutan, skala, dan kunci skoring cocok dengan sumber Gosling.
 
 ## Lisensi (dicek 20 Des 2026)
 
 - **MiniLM** (`sentence-transformers/all-MiniLM-L6-v2`): apache-2.0, dan model dasarnya mit. Lisensi data latih model tidak disebut di model card dan belum diverifikasi per dataset. Rincian di `docs/embedding_d13.md`.
-- **TIPI: BELUM TERCEK.** Halaman resmi Gosling (gosling.psy.utexas.edu) tidak bisa dibuka dari mesin ini (timeout, dua kali lewat agen fetch dan sekali lewat curl). Tidak ada ketentuan yang ditebak. Sebelum demo publik (D8), Faisa perlu membuka halaman itu dan mencatat ketentuannya di sini.
+- **TIPI: dicek 20 Des 2026 di sesi utama** (Faisa: "Ya, catat di docs"). Kedua halaman Gosling dibaca di sesi utama. Dari mesin ini situsnya tetap tidak bisa dibuka (timeout lagi pada 20 Des), jadi pengecekan ini tidak saya ulang.
+  - **Teks dan skoring** (gosling.psy.utexas.edu/wp-content/uploads/2014/09/tipi.pdf):
+    - Kesepuluh butir (urutan dan teks) serta ketujuh label skala sama dengan `demo/index.html`.
+    - Kunci skoring "Extraversion: 1, 6R; Agreeableness: 2R, 7; Conscientiousness: 3, 8R; Emotional Stability: 4R, 9; Openness to Experiences: 5, 10R" cocok dengan `src/personarec/demo.py`.
+    - Kalimat petunjuk di halaman demo adalah parafrase yang sedikit dipersingkat dari petunjuk di PDF, dengan makna yang sama.
+  - **Ketentuan pemakaian** (gosling.psy.utexas.edu/?p=98): "ANYONE CAN USE IT FOR ANY PURPOSE. NO NEED TO ASK ME FOR PERMISSION." Terjemahan punya ketentuan sendiri, tetapi demo memakai versi asli bahasa Inggris. Dengan ini syarat D8 terpenuhi.
 - **Personality 2018 dan MovieLens:** mengikuti Aturan data PRD. Izin tertulis GroupLens untuk daftar profil dan model belum tercatat di repo.
 
 ## Hasil build (20 Des 2026, dari commit f7f0ce2)
@@ -65,4 +71,12 @@ Faisa menyetujui kedua pilihan di "Rincian yang perlu dicek" (sifat terisi hanya
   - Rata-rata 3,8 dari 10 film hybrid juga ada di daftar popularity.
 - **Bacaan:** ini sejalan dengan AC11 dan dengan keterbatasan yang sudah dicatat (ranker K = 0 nyaris tidak belajar). Ranker hampir mengabaikan sifat dan memberi daftar yang hampir sama untuk semua orang. Dua daftar di halaman berbeda karena ranker, bukan karena jawaban kuis. Tidak ada penyetelan atau perubahan apa pun setelah hasil ini terlihat.
 - **Tambahan teks (keputusan Faisa: "Tambahkan kalimatnya"):** kotak hasil di halaman sekarang menyebut berapa profil mendapat daftar yang sama persis dan berapa daftar berbeda yang ada. Halaman menghitung angka ini dari `profiles.json` saat dimuat, jadi tidak ditulis tangan. Dengan build ini bunyinya: "196 of 243 quiz profiles get the identical hybrid list, and there are only 4 distinct lists in total: the ranker largely ignores the quiz answers." Hanya teks; model dan `profiles.json` tidak berubah. Salinan `data/processed/demo/index.html` diperbarui dengan menyalin halaman, tanpa build ulang.
+- **Cek browser oleh Faisa (20 Des 2026, dilaporkan lewat sesi utama):**
+  - Kedua daftar tampil, dan kalimat "196 of 243" muncul di kotak hasil.
+  - Profil semua-tengah, semua-tinggi, dan semua-rendah dipetakan dengan benar. Daftar semua-rendah menukar Fight Club dengan The Imitation Game.
 - Keluaran: `data/processed/demo/profiles.json` (23 KB) dan `index.html`, tidak masuk git dan tidak dipublikasikan sebelum izin GroupLens.
+
+## Yang masih terbuka sebelum demo publik (AC9)
+
+- Izin tertulis GroupLens untuk daftar profil dan model (D10).
+- MiniLM: lisensi model sudah dicek (apache-2.0, model dasar mit; `docs/embedding_d13.md`). Yang belum diverifikasi adalah lisensi dataset latih model itu.

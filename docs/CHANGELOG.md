@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 20 Des 2026: TIPI dicek dan demo dicoba di browser
+
+- Faisa: "Ya, catat di docs". Teks, skala, dan kunci skoring TIPI cocok dengan `tipi.pdf` Gosling, dan petunjuk di halaman adalah parafrase dengan makna yang sama. Ketentuan Gosling: "ANYONE CAN USE IT FOR ANY PURPOSE. NO NEED TO ASK ME FOR PERMISSION." Syarat D8 terpenuhi. Pengecekan dilakukan di sesi utama, karena situs Gosling tidak bisa dibuka dari mesin ini.
+- Faisa mencoba demo di browser: kedua daftar dan kalimat "196 of 243" tampil, dan profil semua-tengah, semua-tinggi, serta semua-rendah dipetakan dengan benar.
+- Masih terbuka sebelum demo publik: izin tertulis GroupLens dan lisensi dataset latih MiniLM. Rincian di `docs/demo.md`.
+
 ## 20 Des 2026: demo di-build
 
 - Faisa menyetujui aturan sifat setengah diisi (tingkat tengah) dan halaman berbahasa Inggris, lalu commit f7f0ce2. `scripts/build_demo.py` dijalankan sekali (38 detik). Pengaman lolos dan tingkat sama persis dengan AC10.
