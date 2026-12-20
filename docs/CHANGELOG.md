@@ -1,5 +1,14 @@
 # Catatan perubahan
 
+## 20 Des 2026: MiniLM untuk AC9 ditutup; repo privat di GitHub
+
+- Faisa: "Setuju, catat di docs". Model card all-MiniLM-L6-v2 dicek di sesi utama:
+  - Lisensi Apache-2.0.
+  - 32 dataset latih (sekitar 1,17 miliar pasangan), tanpa lisensi atau batasan yang disebut.
+  - Karena bobot model dan dataset latih tidak didistribusikan dan pemakaiannya non-komersial, bagian MiniLM dari AC9 dianggap selesai.
+- Sebelum push pertama, seluruh riwayat git diaudit: tidak ada data mentah, userid, `profiles.json`, model, atau rahasia. Faisa membuat repo privat `faisaaditya/personarec` dan push sendiri.
+- Satu-satunya yang tersisa sebelum demo publik adalah izin tertulis GroupLens. Email lanjutan dikirim 20 Des 2026 pukul 21.02 WIB, dan balasannya masih ditunggu.
+
 ## 20 Des 2026: TIPI dicek dan demo dicoba di browser
 
 - Faisa: "Ya, catat di docs". Teks, skala, dan kunci skoring TIPI cocok dengan `tipi.pdf` Gosling, dan petunjuk di halaman adalah parafrase dengan makna yang sama. Ketentuan Gosling: "ANYONE CAN USE IT FOR ANY PURPOSE. NO NEED TO ASK ME FOR PERMISSION." Syarat D8 terpenuhi. Pengecekan dilakukan di sesi utama, karena situs Gosling tidak bisa dibuka dari mesin ini.

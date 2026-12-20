@@ -37,7 +37,7 @@
 - `sentence-transformers/all-MiniLM-L6-v2`: lisensi **apache-2.0**, tidak di-gate. Revisi terbaru `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` (lastModified 2026-06-01).
 - Model dasar `nreimers/MiniLM-L6-H384-uncased`: lisensi **mit**. Model ini versi 6 lapis dari `microsoft/MiniLM-L12-H384-uncased`, yang juga berlisensi **mit**.
 - **Data latih:** lebih dari 1 miliar pasangan kalimat dari sekitar 25 sumber, antara lain Reddit 2015–2018, S2ORC, MS MARCO, Stack Exchange, Yahoo Answers, COCO, Flickr30k, SNLI/MultiNLI, Natural Questions, dan Quora. **Model card tidak menyebut lisensi atau batasan pemakaian dataset-dataset itu.** Beberapa dataset (misalnya MS MARCO) dikenal punya ketentuan non-komersial, tetapi itu tidak tercantum di model card dan belum saya verifikasi per dataset.
-- **Implikasi untuk PersonaRec:** pemakaian riset non-komersial sejalan dengan Aturan data PRD. Status lisensi data latih model dicatat sebagai hal yang belum diverifikasi, terutama sebelum demo publik (AC9).
+- **Implikasi untuk PersonaRec:** pemakaian riset non-komersial sejalan dengan Aturan data PRD. Status lisensi data latih model dicatat sebagai hal yang belum diverifikasi, terutama sebelum demo publik (AC9). **Pembaruan 20 Des 2026:** Faisa menganggap bagian MiniLM dari AC9 selesai, karena bobot model dan dataset latih tidak didistribusikan dan pemakaiannya non-komersial. Rincian di `docs/demo.md`.
 - **Pooling menurut model card:** mean pooling dengan attention mask, lalu normalisasi L2. Teks lebih dari 256 word piece dipotong.
 
 ## Install (19 Des 2026, disetujui Faisa)

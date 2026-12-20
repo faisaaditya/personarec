@@ -78,5 +78,13 @@ Faisa menyetujui kedua pilihan di "Rincian yang perlu dicek" (sifat terisi hanya
 
 ## Yang masih terbuka sebelum demo publik (AC9)
 
-- Izin tertulis GroupLens untuk daftar profil dan model (D10).
-- MiniLM: lisensi model sudah dicek (apache-2.0, model dasar mit; `docs/embedding_d13.md`). Yang belum diverifikasi adalah lisensi dataset latih model itu.
+- **Izin tertulis GroupLens** untuk daftar profil dan model (D10). Email lanjutan dikirim Faisa pada 20 Des 2026 pukul 21.02 WIB, dan balasannya masih ditunggu. Ini satu-satunya hal yang tersisa.
+
+### MiniLM untuk AC9: ditutup (20 Des 2026)
+
+- **Pengecekan:** dilakukan di sesi utama dengan membaca model card `huggingface.co/sentence-transformers/all-MiniLM-L6-v2`. Dari mesin ini tidak saya ulang.
+- **Lisensi model:** Apache-2.0, dengan model dasar `nreimers/MiniLM-L6-H384-uncased`.
+- **Dataset latih:** model card menyebut 32 dataset (sekitar 1,17 miliar pasangan; antara lain Reddit, S2ORC, Stack Exchange, MS MARCO, dan Yahoo Answers). Model card tidak menyebut lisensi atau batasan pemakaian untuk dataset-dataset itu.
+  - Catatan: `docs/embedding_d13.md` sebelumnya menulis "sekitar 25 sumber" dan "lebih dari 1 miliar pasangan". Selisih ini tidak saya selidiki. Revisi model yang dipakai tetap dipatok di sana.
+- **Dasar penutupan:** proyek ini tidak mendistribusikan bobot model maupun dataset latihnya. Embedding hanya dipakai untuk menghitung hasil, dan proyeknya non-komersial.
+- **Keputusan Faisa:** bagian MiniLM dari AC9 dianggap selesai atas dasar itu. Keputusan ini diteruskan lewat sesi utama dengan kata-kata Faisa "Setuju, catat di docs".
