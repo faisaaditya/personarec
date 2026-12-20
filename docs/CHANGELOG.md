@@ -1,5 +1,14 @@
 # Catatan perubahan
 
+## 20 Des 2026: keputusan AC10 (sebelum run)
+
+- Keputusan Faisa: AC10 diukur pada 324 pengguna cold start uji, semua item, sebagai eksploratif.
+  - Ukuran utama hybrid beku K = 0 (5 seed); ukuran sekunder generator kuis.
+  - Tingkat = tertil skor mentah 1.431 pengguna latih; nilai yang mewakili = median tiap tingkat. 5 tingkat (kuintil) dihitung di run yang sama.
+- Ambang ditetapkan sebelum run: pindah ke 5 tingkat jika kehilangan ≥ 10% dari NDCG@10 kontinu dan batas bawah interval 95% > 0. Ini menyimpang dari kalimat PRD ("ditetapkan setelah pengukuran"), dengan persetujuan Faisa. Teks PRD tidak diubah.
+- Rincian di `docs/ac10.md`.
+- `src/personarec/quiz_levels.py` (file baru): batas kuantil, aturan nilai sama ke tingkat bawah, dan median per tingkat. `scripts/run_ac10.py`: pengaman (run sekali, `verify_frozen`, hash input), cek reproduksi angka kontinu, dan aturan keputusan. `tests/test_quiz_levels.py`: 9 tes. Total tes 109. Belum dijalankan.
+
 ## 19 Des 2026: uji utama dijalankan sekali
 
 - Izin Faisa: "Sudah commit, jalankan" (commit 2ab2fd1). Kedua cara hitung Holm dipakai apa adanya. Guard lolos, dan popularity mereproduksi angka sebelumnya.

@@ -18,6 +18,7 @@ Data mentah tidak ada di repo (lihat Aturan data di PRD). Letakkan berkas beriku
 ~/venvs/personarec/bin/python scripts/run_quiz_validation.py  # generator kuis, validasi saja; lihat docs/quiz_candidates.md
 ~/venvs/personarec/bin/python scripts/run_hybrid_validation.py  # ranker + pembekuan (tanpa data uji); lihat docs/hybrid.md
 ~/venvs/personarec/bin/python scripts/run_main_test.py  # uji utama, SEKALI, hanya setelah commit; lihat docs/main_test.md
+~/venvs/personarec/bin/python scripts/run_ac10.py       # AC10 pembulatan kuis, SEKALI, hanya setelah commit; lihat docs/ac10.md
 ~/venvs/personarec/bin/python -m pytest -q
 ```
 
