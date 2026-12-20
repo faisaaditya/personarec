@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 20 Des 2026: demo statis dan README bahasa Inggris (belum di-build)
+
+- Keputusan Faisa: butir 1–9 usulan demo dipakai, dan README ditulis dalam bahasa Inggris (menyimpang dari aturan bahasa Indonesia, disetujui). Docs tetap bahasa Indonesia. Rincian di `docs/demo.md`.
+- `src/personarec/demo.py` (file baru): skoring TIPI, 243 profil, dan tabel tingkat untuk halaman. `tests/test_demo.py`: 9 tes (total 137).
+- `scripts/build_demo.py`: ranker K = 0 beku seed 42 dan popularity, tanpa data uji, dengan pengaman `verify_frozen` dan cek tingkat terhadap AC10. Belum dijalankan; butuh commit dan izin.
+- `demo/index.html`: halaman statis dengan kotak hasil yang jujur. Tanpa data; `profiles.json` hanya ada di `data/processed/demo/` dan tidak dipublikasikan sebelum izin GroupLens.
+- Terbuka: lisensi TIPI belum tercek (situs tidak bisa dibuka); teks dan kunci skoring TIPI belum diverifikasi dari sumber primer; aturan sifat setengah diisi perlu dikonfirmasi.
+
 ## 20 Des 2026: AC3 dijalankan sekali
 
 - Reproduksi lolos: hybrid hangat 0,0190 dan ItemKNN 0,0209.

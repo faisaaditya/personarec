@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PersonaRec: quiz-based cold-start movie lists (research demo)</title>
+<style>
+  :root { --fg: #1d1d1f; --muted: #5a5a60; --line: #d9d9de; --bg: #fafafa; --card: #fff; --accent: #1f5fae; --warn-bg: #fff6e0; --warn-line: #e0b84f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .results { background: var(--warn-bg); border-color: var(--warn-line); }
+  .results ul { margin: 0; padding-left: 20px; }
+  .results li { margin-bottom: 6px; }
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 12px 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+  .scale { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scale label { display: flex; flex-direction: column; align-items: center; width: 84px; font-size: 0.75rem; color: var(--muted); text-align: center; cursor: pointer; }
+  .scale input { width: 20px; height: 20px; margin: 0 0 4px; cursor: pointer; }
+  .actions { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  button { font: inherit; padding: 10px 18px; border-radius: 6px; border: 1px solid var(--accent); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; }
+  button.secondary { background: #fff; color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #8fb3e3; outline-offset: 2px; }
+  .levels { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding: 0; list-style: none; }
+  .levels li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } .scale label { width: 64px; } }
+  ol.films { margin: 0; padding-left: 24px; }
+  ol.films li { margin-bottom: 8px; }
+  .genres { display: block; color: var(--muted); font-size: 0.85rem; }
+  .note { color: var(--muted); font-size: 0.9rem; }
+  .error { color: #a1261b; font-weight: 600; }
+  footer { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PersonaRec</h1>
+  <p class="sub">A research demo of a two-stage movie recommender for new users with no ratings. Answer a ten-item personality questionnaire and compare the hybrid model's top 10 with a popularity baseline. All lists were computed in advance; nothing runs on a server.</p>
+
+  <section class="results" aria-labelledby="results-h">
+    <h2 id="results-h">What the evaluation found</h2>
+    <ul>
+      <li><strong>Personality did not help.</strong> The preregistered main test (new users, no ratings, NDCG@10) found the hybrid with real personality scores no better than the same model with shuffled scores: &minus;0.0010 [95% CI &minus;0.0057, +0.0037], n&nbsp;=&nbsp;324.</li>
+      <li>The hybrid scored above popularity for new users (+0.0070 [&minus;0.0006, +0.0147]), but the gain was not significant after Holm correction, and the shuffled-personality and no-personality versions showed the same gain.</li>
+      <li>A replication of Lu &amp; Kan (2023) found the opposite direction: &minus;0.0013 [&minus;0.0043, +0.0017].</li>
+      <li>Rounding the quiz to three levels per trait cost almost nothing (+0.0006 [&minus;0.0019, +0.0031]).</li>
+    </ul>
+    <p class="note" style="margin-top:12px">So the two lists below differ mainly because of the ranking pipeline, not because the model reads your personality. Treat the demo as an illustration of the system, not as evidence that personality-based recommendation works.</p>
+  </section>
+
+  <section aria-labelledby="quiz-h">
+    <h2 id="quiz-h">Ten-Item Personality Inventory</h2>
+    <p>I see myself as: &hellip; Rate how well each pair of traits applies to you, even if one trait fits better than the other. You may skip items; a trait with a skipped item is set to the middle level.</p>
+    <form id="quiz">
+      <div id="items"></div>
+      <div class="actions">
+        <button type="submit" class="primary">Show recommendations</button>
+        <button type="button" class="secondary" id="reset">Clear answers</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="out" aria-live="polite" hidden>
+    <h2>Your profile</h2>
+    <ul class="levels" id="levels"></ul>
+    <div class="cols">
+      <div>
+        <h2>Hybrid (quiz + popularity candidates, LightGBM ranker)</h2>
+        <ol class="films" id="hybrid"></ol>
+      </div>
+      <div>
+        <h2>Popularity baseline (same for everyone)</h2>
+        <ol class="films" id="popularity"></ol>
+      </div>
+    </div>
+    <p class="note" id="overlap"></p>
+  </section>
+
+  <p id="status" class="note">Loading&hellip;</p>
+
+  <footer>
+    <p>Data: Personality 2018 (Nguyen et al., Inf Syst Front 2018, <a href="https://doi.org/10.1007/s10796-017-9782-y">doi:10.1007/s10796-017-9782-y</a>) and MovieLens 32M movie metadata (Harper &amp; Konstan, ACM TiiS 2015, <a href="https://doi.org/10.1145/2827872">doi:10.1145/2827872</a>). Non-commercial research use. This project is not endorsed by the University of Minnesota or GroupLens Research.</p>
+    <p>Questionnaire: Ten-Item Personality Inventory (Gosling, Rentfrow &amp; Swann, 2003).</p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TRAIT_LABEL = {
+  openness: "Openness", agreeableness: "Agreeableness", emotional_stability: "Emotional stability",
+  conscientiousness: "Conscientiousness", extraversion: "Extraversion",
+};
+let DATA = null;
+
+function el(tag, attrs, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderItems() {
+  const box = document.getElementById("items");
+  for (const it of DATA.items) {
+    const fs = el("fieldset");
+    fs.appendChild(el("legend", {}, `${it.n}. ${it.text}`));
+    const scale = el("div", { class: "scale" });
+    DATA.scale.forEach((label, i) => {
+      const lab = el("label");
+      const inp = el("input", { type: "radio", name: `q${it.n}`, value: String(i + 1) });
+      lab.appendChild(inp);
+      lab.appendChild(document.createTextNode(`${i + 1} ${label}`));
+      scale.appendChild(lab);
+    });
+    fs.appendChild(scale);
+    box.appendChild(fs);
+  }
+}
+
+function answer(n) {
+  const c = document.querySelector(`input[name="q${n}"]:checked`);
+  return c ? Number(c.value) : 0;          // 0 = skipped (index 0 of level_table)
+}
+
+function profileKey() {
+  return DATA.traits.map(t => {
+    const [plain, rev] = DATA.items_by_trait[t];
+    return String(DATA.level_table[t][answer(plain)][answer(rev)]);
+  }).join("");
+}
+
+function fillList(id, ids) {
+  const ol = document.getElementById(id);
+  ol.replaceChildren();
+  for (const m of ids) {
+    const mv = DATA.movies[String(m)];
+    const li = el("li", {}, mv.title);
+    if (mv.genres) li.appendChild(el("span", { class: "genres" }, mv.genres));
+    ol.appendChild(li);
+  }
+}
+
+function show(ev) {
+  ev.preventDefault();
+  const key = profileKey();
+  const levels = document.getElementById("levels");
+  levels.replaceChildren();
+  DATA.traits.forEach((t, j) => {
+    levels.appendChild(el("li", {}, `${TRAIT_LABEL[t]}: ${DATA.level_names[Number(key[j])]}`));
+  });
+  const hyb = DATA.hybrid[key];
+  fillList("hybrid", hyb);
+  fillList("popularity", DATA.popularity);
+  const shared = hyb.filter(m => DATA.popularity.includes(m)).length;
+  document.getElementById("overlap").textContent = `${shared} of 10 films appear in both lists.`;
+  const out = document.getElementById("out");
+  out.hidden = false;
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+fetch("profiles.json")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    DATA = d;
+    renderItems();
+    document.getElementById("quiz").addEventListener("submit", show);
+    document.getElementById("reset").addEventListener("click", () => {
+      document.getElementById("quiz").reset();
+      document.getElementById("out").hidden = true;
+    });
+    document.getElementById("status").remove();
+  })
+  .catch(() => {
+    const s = document.getElementById("status");
+    s.className = "error";
+    s.textContent = "profiles.json not found. Build it with scripts/build_demo.py and serve data/processed/demo/.";
+  });
+</script>
+</body>
+</html>
