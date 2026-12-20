@@ -19,6 +19,7 @@ Data mentah tidak ada di repo (lihat Aturan data di PRD). Letakkan berkas beriku
 ~/venvs/personarec/bin/python scripts/run_hybrid_validation.py  # ranker + pembekuan (tanpa data uji); lihat docs/hybrid.md
 ~/venvs/personarec/bin/python scripts/run_main_test.py  # uji utama, SEKALI, hanya setelah commit; lihat docs/main_test.md
 ~/venvs/personarec/bin/python scripts/run_ac10.py       # AC10 pembulatan kuis, SEKALI, hanya setelah commit; lihat docs/ac10.md
+~/venvs/personarec/bin/python scripts/run_ac4.py        # AC4 replikasi Lu dan Kan (GPU, ~2 jam), SEKALI, hanya setelah commit; lihat docs/ac4.md
 ~/venvs/personarec/bin/python -m pytest -q
 ```
 

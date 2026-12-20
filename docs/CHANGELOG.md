@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 20 Des 2026: keputusan AC4 (sebelum run)
+
+- Keputusan Faisa: implementasi ulang Lu dan Kan 2023 memakai NCF-MLP + Soft-labeled, dibandingkan dengan placebo permutasi per seed. Protokolnya leave-last-out pada 1.819 pengguna, positif implisit, dan 99 negatif (seed 42).
+  - Hiperparameter diambil dari He dkk. 2017. Epoch dipilih per mode di validasi film kedua dari akhir. Seed 42–46.
+- Aturan sebelum run: "arah sama" jika selisih NDCG@10 > 0; "didukung" jika batas bawah interval 95% > 0. Angka paper tidak dibandingkan.
+- Isi paper, apa yang tidak disebutnya, dan keterbatasannya dicatat di `docs/ac4.md`. Tidak ada install baru.
+- Kode: `src/personarec/ncf.py` (file baru), `scripts/run_ac4.py`, dan `tests/test_ncf.py` (11 tes). Total tes 120. Pelatihan di GPU memakai CUDA graph (operasi sama, sekitar 7 kali lebih cepat; diuji setara dengan langkah biasa). Belum dijalankan.
+
 ## 20 Des 2026: AC10 dijalankan sekali
 
 - Izin Faisa: "Sudah commit, jalankan" (commit a76c8bd). Pengaman lolos, dan angka kontinu mereproduksi uji utama (0,0324 dan 0,0263).
