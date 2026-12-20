@@ -58,6 +58,62 @@ Butir 1–9 usulan disetujui apa adanya.
 - **Determinisme:** backward embedding di GPU memakai operasi atomik, jadi run ulang bisa berbeda pada digit floating point terakhir. Ini tidak berpengaruh karena run hanya sekali.
 - **Penanda run:** kalau run gagal di tengah, penanda `data/processed/ac4_v6.started` tetap ada, dan Faisa yang memutuskan langkah berikutnya.
 
+## Percobaan run yang dihentikan (20 Des 2026)
+
+- Run pertama dari 9e811e8 dimulai pukul 11:54 dan dihentikan sendiri oleh sesi pada 11:56. Waktu itu run baru lolos pengaman dan memuat data (1.819 pengguna, 35.196 film, 1.018.608 baris latih). Belum ada model yang dilatih dan belum ada metrik yang dihitung, jadi tidak ada hasil yang terlihat.
+- **Alasan:** tugas latar belakang sesi terpotong di 2 jam, sedangkan run diperkirakan 1,5–2,5 jam.
+- **Keputusan Faisa ("Setuju, jalankan ulang"):** penanda `ac4_v6.started` dihapus, lalu skrip yang sama dijalankan tanpa perubahan pukul 11:56 sebagai proses terpisah (setsid/nohup), dari commit yang sama. Guard lolos lagi.
+
+## Hasil (20 Des 2026, run 11:56–15:04, 3 jam 8 menit)
+
+Hasil agregat ada di `data/processed/results_ac4_v6.json`, tanpa userid. Tidak ada run ulang atau penyetelan setelah hasil terlihat. Waktu run melebihi perkiraan 1,5–2,5 jam, karena setiap epoch, termasuk evaluasi validasinya, memakan waktu sekitar 12–13 detik.
+
+### Keputusan aturan: **arah berbeda**
+
+Kepribadian − placebo permutasi, NDCG@10 (1 positif + 99 negatif), n = 1.819:
+
+**−0,0013 [−0,0043, +0,0017]**
+
+Rata-rata selisihnya tidak > 0, jadi AC4 **tidak** menghasilkan arah temuan yang sama dengan Lu dan Kan. Intervalnya memuat 0, artinya tidak ada perbedaan yang terukur ke arah mana pun.
+
+### Metrik per mode (rata-rata per pengguna atas 5 seed)
+
+| Mode | HR@3 | NDCG@3 | HR@5 | NDCG@5 | HR@10 | NDCG@10 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kepribadian (Soft-labeled) | 0,5615 | 0,4599 | 0,6627 | 0,5016 | 0,7915 | 0,5436 |
+| Placebo permutasi | 0,5609 | 0,4613 | 0,6616 | 0,5029 | 0,7910 | 0,5449 |
+| Tanpa kepribadian | 0,5633 | 0,4631 | 0,6654 | 0,5052 | 0,7926 | 0,5466 |
+
+Selisih kepribadian − placebo (informasi): HR@3 +0,0007, HR@5 +0,0011, HR@10 +0,0005, NDCG@3 −0,0014, NDCG@5 −0,0012. Semua intervalnya memuat 0.
+
+Selisih kepribadian − tanpa kepribadian: semuanya negatif, dengan interval yang memuat 0. Contohnya NDCG@10 −0,0030 [−0,0064, +0,0004].
+
+NDCG@10 per seed:
+- Kepribadian: 0,5412, 0,5450, 0,5408, 0,5425, 0,5485.
+- Placebo: 0,5460, 0,5427, 0,5437, 0,5448, 0,5473.
+- Kepribadian lebih tinggi pada 2 dari 5 seed.
+
+### Epoch dan validasi
+
+- Epoch terpilih: kepribadian 27, placebo 27, tanpa kepribadian 30.
+- Kurva NDCG@10 validasi masih naik di dekat epoch 30. Puncaknya: kepribadian 0,5400, placebo 0,5386, tanpa kepribadian 0,5381.
+- Jadi batas maksimal 30 epoch kemungkinan ikut membatasi pelatihan. Ini dicatat sebagai keterbatasan dan tidak diubah. Batas itu sama untuk semua mode, sehingga perbandingan antar mode tetap setara.
+
+### AC8: lulus
+
+Puncak VRAM 2.532 MiB dari 7.032 MiB yang tersedia, yaitu 36,0% (batas 80%). Torch mengalokasikan 2.162 MiB.
+
+### Bacaan
+
+- Pada protokol replikasi, kepribadian (Soft-labeled) tidak lebih baik dari placebo permutasi maupun model tanpa kepribadian. Ini sejalan dengan hasil nol AC11 pada protokol PersonaRec.
+- Angka absolut tidak dibandingkan dengan paper (D19). Sebagai catatan saja: HR@10 di sini (sekitar 0,79) berada di rentang yang sama dengan paper (0,78–0,81), dan selisih yang dilaporkan paper (+0,009 NDCG@10 dibanding Same) masih berada di dalam lebar interval kita.
+- Perbedaan dari paper yang bisa ikut menjelaskan hasil ini:
+  - populasi 1.819 pengguna vs 678;
+  - pembanding permutasi vs Random/Same;
+  - hiperparameter yang diasumsikan;
+  - tidak ada uji signifikansi di paper.
+- Ketegangan dengan AC1 tetap berlaku: ada hubungan kecil antara kepribadian dan selera di data latih, tetapi tidak terlihat sebagai perbaikan rekomendasi di kedua protokol.
+
 ## Status
 
-Kode dan tes (`src/personarec/ncf.py`, `scripts/run_ac4.py`, `tests/test_ncf.py`) sudah ditulis, tetapi belum dijalankan. Data belum dibaca. Skrip menunggu commit dan izin Faisa.
+Selesai. Run dijalankan sekali dari 9e811e8 (setelah satu percobaan yang dihentikan sebelum ada hasil, lihat di atas).
