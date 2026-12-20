@@ -51,6 +51,7 @@
       <li>The hybrid scored above popularity for new users (+0.0070 [&minus;0.0006, +0.0147]), but the gain was not significant after Holm correction, and the shuffled-personality and no-personality versions showed the same gain.</li>
       <li>A replication of Lu &amp; Kan (2023) found the opposite direction: &minus;0.0013 [&minus;0.0043, +0.0017].</li>
       <li>Rounding the quiz to three levels per trait cost almost nothing (+0.0006 [&minus;0.0019, +0.0031]).</li>
+      <li id="sameness" hidden></li>
     </ul>
     <p class="note" style="margin-top:12px">So the two lists below differ mainly because of the ranking pipeline, not because the model reads your personality. Treat the demo as an illustration of the system, not as evidence that personality-based recommendation works.</p>
   </section>
@@ -164,11 +165,25 @@ function show(ev) {
   out.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function showSameness() {
+  const counts = new Map();
+  for (const ids of Object.values(DATA.hybrid)) {
+    const k = ids.join(",");
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const total = Object.keys(DATA.hybrid).length;
+  const top = Math.max(...counts.values());
+  const li = document.getElementById("sameness");
+  li.textContent = `${top} of ${total} quiz profiles get the identical hybrid list, and there are only ${counts.size} distinct lists in total: the ranker largely ignores the quiz answers.`;
+  li.hidden = false;
+}
+
 fetch("profiles.json")
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => {
     DATA = d;
     renderItems();
+    showSameness();
     document.getElementById("quiz").addEventListener("submit", show);
     document.getElementById("reset").addEventListener("click", () => {
       document.getElementById("quiz").reset();

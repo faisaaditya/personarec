@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 20 Des 2026: demo di-build
+
+- Faisa menyetujui aturan sifat setengah diisi (tingkat tengah) dan halaman berbahasa Inggris, lalu commit f7f0ce2. `scripts/build_demo.py` dijalankan sekali (38 detik). Pengaman lolos dan tingkat sama persis dengan AC10.
+- **Dari 243 profil, hanya 4 daftar hybrid yang berbeda** (196/35/10/2 profil), dan keempatnya hanya berbeda 1–2 film. Rata-rata overlap dengan popularity 3,8 dari 10. Ini sejalan dengan AC11: ranker K = 0 hampir mengabaikan sifat. Tidak ada perubahan setelah hasil terlihat. Rincian di `docs/demo.md`.
+- Keputusan Faisa ("Tambahkan kalimatnya"): kotak hasil di `demo/index.html` menyebut berapa profil mendapat daftar yang sama persis (196 dari 243) dan jumlah daftar berbeda (4). Angkanya dihitung halaman dari `profiles.json`. Hanya teks, tanpa build ulang.
+
 ## 20 Des 2026: demo statis dan README bahasa Inggris (belum di-build)
 
 - Keputusan Faisa: butir 1–9 usulan demo dipakai, dan README ditulis dalam bahasa Inggris (menyimpang dari aturan bahasa Indonesia, disetujui). Docs tetap bahasa Indonesia. Rincian di `docs/demo.md`.

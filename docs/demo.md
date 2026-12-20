@@ -52,6 +52,17 @@ PRD tidak merinci tiga hal berikut. Saya memakai pilihan di bawah, tetapi Faisa 
 - **TIPI: BELUM TERCEK.** Halaman resmi Gosling (gosling.psy.utexas.edu) tidak bisa dibuka dari mesin ini (timeout, dua kali lewat agen fetch dan sekali lewat curl). Tidak ada ketentuan yang ditebak. Sebelum demo publik (D8), Faisa perlu membuka halaman itu dan mencatat ketentuannya di sini.
 - **Personality 2018 dan MovieLens:** mengikuti Aturan data PRD. Izin tertulis GroupLens untuk daftar profil dan model belum tercatat di repo.
 
-## Hasil build
+## Hasil build (20 Des 2026, dari commit f7f0ce2)
 
-Belum dijalankan.
+Faisa menyetujui kedua pilihan di "Rincian yang perlu dicek" (sifat terisi hanya jika kedua butir dijawab; halaman berbahasa Inggris) dan commit f7f0ce2. Build dijalankan sekali dan selesai dalam 38 detik.
+
+- Pengaman lolos: 62 hash cocok, file beku ter-commit, working tree bersih, hash input mentah cocok.
+- Tingkat kuis sama persis dengan AC10 (1.431 pengguna latih).
+- 243 profil, setiap daftar berisi 10 film unik. Semua film punya judul di `movies.csv`. Data uji tidak dipakai.
+- **Hanya 4 daftar hybrid yang berbeda dari 243 profil:**
+  - 196 profil mendapat daftar yang sama persis, 35 profil satu daftar lain, 10 profil daftar ketiga, dan 2 profil daftar keempat.
+  - Keempat daftar berbagi 8 film inti dan hanya berbeda 1–2 film. Tidak ada satu tingkat sifat pun yang menentukan kelompok besar.
+  - Rata-rata 3,8 dari 10 film hybrid juga ada di daftar popularity.
+- **Bacaan:** ini sejalan dengan AC11 dan dengan keterbatasan yang sudah dicatat (ranker K = 0 nyaris tidak belajar). Ranker hampir mengabaikan sifat dan memberi daftar yang hampir sama untuk semua orang. Dua daftar di halaman berbeda karena ranker, bukan karena jawaban kuis. Tidak ada penyetelan atau perubahan apa pun setelah hasil ini terlihat.
+- **Tambahan teks (keputusan Faisa: "Tambahkan kalimatnya"):** kotak hasil di halaman sekarang menyebut berapa profil mendapat daftar yang sama persis dan berapa daftar berbeda yang ada. Halaman menghitung angka ini dari `profiles.json` saat dimuat, jadi tidak ditulis tangan. Dengan build ini bunyinya: "196 of 243 quiz profiles get the identical hybrid list, and there are only 4 distinct lists in total: the ranker largely ignores the quiz answers." Hanya teks; model dan `profiles.json` tidak berubah. Salinan `data/processed/demo/index.html` diperbarui dengan menyalin halaman, tanpa build ulang.
+- Keluaran: `data/processed/demo/profiles.json` (23 KB) dan `index.html`, tidak masuk git dan tidak dipublikasikan sebelum izin GroupLens.
