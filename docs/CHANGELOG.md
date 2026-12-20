@@ -1,5 +1,19 @@
 # Catatan perubahan
 
+## 20 Des 2026: keputusan AC3 (sebelum run)
+
+- Temuan: skripsi tidak punya kode SASRec (angka v1 hanya dikutip). SASRec di sini adalah implementasi ulang Kang dan McAuley 2018 dengan setelan asli ML-1M.
+- Keputusan Faisa: SASRec hanya dilatih pada rating hangat t < T. Hanya epoch yang disetel di validasi ItemKNN (patience 10, maksimal 200). Seed 42–46. Uji hangat eksploratif (869/667). Hybrid dan ItemKNN harus mereproduksi 0,0190 dan 0,0209.
+- Aturan sebelum run: "hybrid lebih baik" hanya jika interval NDCG@10 terkoreksi Holm (4 interval) di atas 0. Rincian di `docs/ac3.md`.
+- Kode: `src/personarec/sasrec.py` (file baru), `scripts/run_ac3.py`, dan `tests/test_sasrec.py` (8 tes; total 128). Belum dijalankan.
+
+## 20 Des 2026: AC4 dijalankan
+
+- Percobaan pertama dihentikan setelah 2,5 menit, sebelum ada model dilatih, karena batas 2 jam pada tugas latar belakang. Dengan izin Faisa, penanda dihapus dan skrip yang sama dijalankan sebagai proses terpisah (11:56–15:04).
+- **AC4: arah berbeda.** Kepribadian − placebo, NDCG@10 = −0,0013 [−0,0043, +0,0017], n = 1.819. Model tanpa kepribadian sedikit lebih tinggi (interval memuat 0).
+- Epoch terpilih 27/27/30. Kurva validasi masih naik di batas 30 epoch; dicatat sebagai keterbatasan.
+- AC8 lulus: puncak 2.532 MiB dari 7.032 MiB (36,0%). Rincian di `docs/ac4.md`.
+
 ## 20 Des 2026: keputusan AC4 (sebelum run)
 
 - Keputusan Faisa: implementasi ulang Lu dan Kan 2023 memakai NCF-MLP + Soft-labeled, dibandingkan dengan placebo permutasi per seed. Protokolnya leave-last-out pada 1.819 pengguna, positif implisit, dan 99 negatif (seed 42).
