@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 20 Des 2026: AC10 dijalankan sekali
+
+- Izin Faisa: "Sudah commit, jalankan" (commit a76c8bd). Pengaman lolos, dan angka kontinu mereproduksi uji utama (0,0324 dan 0,0263).
+- Hybrid K = 0, kehilangan 3 tingkat: +0,0006 [−0,0019, +0,0031], atau 1,9% dari NDCG@10 kontinu. Sesuai aturan yang ditetapkan sebelum run, kuis **tetap 3 tingkat**.
+- 5 tingkat tidak lebih baik (hybrid 1,8%; generator kuis 5,8%). Rincian, ukuran kelompok, dan bacaan di `docs/ac10.md`.
+
 ## 20 Des 2026: keputusan AC10 (sebelum run)
 
 - Keputusan Faisa: AC10 diukur pada 324 pengguna cold start uji, semua item, sebagai eksploratif.
