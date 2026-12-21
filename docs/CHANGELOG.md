@@ -1,5 +1,14 @@
 # Catatan perubahan
 
+## 21 Des 2026: uji tahap LLM (run tunggal), tidak lulus
+
+- Faisa commit dan push (`feadcf7`), lalu: "jalankan uji sekarang". `scripts/run_llm_rerank_test.py` dijalankan sekali (78 menit, VRAM puncak 3,79 GiB). Semua pengaman lolos, termasuk reproduksi NDCG hybrid uji utama yang persis.
+- **Uji utama LLM − hybrid (K = 5, n = 324, NDCG@10): −0,0104 [−0,0178, −0,0033], TIDAK LULUS.** LLM signifikan lebih buruk: 0,0243 vs hybrid 0,0346, lebih rendah di 5 dari 5 seed.
+- Eksploratif (Holm atas 3 interval):
+  - K = 0 LLM − hybrid −0,0113 [−0,0192, −0,0038], p_Holm 0,010.
+  - LLM − placebo: K = 5 −0,0008, K = 0 −0,0007, keduanya tidak signifikan.
+- Hasil di `docs/llm_rerank_feasibility.md` dan PRD (Tahap LLM). Agregat di `data/processed/results_llm_rerank_test_v6.json`. Tidak ada run ulang atau penyetelan.
+
 ## 21 Des 2026: kelayakan Qwen3.5-2B sebagai reranker (hambatan RAM teratasi, kecepatan terukur)
 
 - Pengecekan awal: transformers 5.23.0 mendukung `qwen3_5`, GPU terlihat, dan bobot bf16 (4,55 GB) secara teori muat di 8 GB.

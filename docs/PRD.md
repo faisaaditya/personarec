@@ -282,6 +282,10 @@ Keputusan Faisa, 21 Des 2026, berdasarkan pengukuran di `docs/llm_rerank_feasibi
   - Bagian lain tidak berubah: urutan dan pemecah seri hybrid, placebo LLM, batch 4, seed 42–46, uji yang didaftarkan, dan guard.
 - **Logit Yes/No dalam fp32 (Faisa, 21 Des 2026: "Pilih 2"), dibuat sebelum ada angka NDCG:** dua logit Yes/No = hidden state terakhir × baris bobot Yes/No dalam float32, sisa model tetap bf16. Alasannya: dengan logit bf16 hanya 5,8 dari 20 skor per pengguna yang berbeda. Smoke fp32 menghasilkan 20 dari 20 tanpa biaya kecepatan atau VRAM.
 - **Validasi (21 Des 2026, V, K = 5, n = 241, NDCG@10):** LLM − hybrid −0,0053 [−0,0165, +0,0061]; LLM − LLM-placebo +0,0004 [−0,0016, +0,0023]. Recall relevan di top-20 hybrid sekitar 0,12. Manifest `configs/llm_rerank_frozen.json` sudah ditulis. Uji tetap dijalankan sesuai pendaftaran, setelah commit dan izin terpisah.
+- **Uji tahap LLM (21 Des 2026, run tunggal setelah commit `feadcf7`): TIDAK LULUS.**
+  - LLM-rerank − hybrid, K = 5, semua item, NDCG@10, n = 324: −0,0104 [−0,0178, −0,0033] (LLM 0,0243 vs hybrid 0,0346). LLM signifikan lebih buruk.
+  - Eksploratif (Holm): K = 0 LLM − hybrid −0,0113 [−0,0192, −0,0038], p_Holm 0,010. LLM − LLM-placebo tidak signifikan (K = 5 −0,0008; K = 0 −0,0007).
+  - Kesimpulan: dengan Qwen3.5-2B, skor pointwise, dan prompt ini, rerank LLM tidak menambah nilai dan kepribadian di prompt tidak berpengaruh. Rincian di `docs/llm_rerank_feasibility.md`.
 
 ## Edge cases
 

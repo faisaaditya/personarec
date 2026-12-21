@@ -270,3 +270,49 @@ NDCG@10, cold start K = 5, n = 241, rata-rata per pengguna atas seed 42–46, bo
 - Hasil ini hanya informasi validasi. Sesuai keputusan, tidak ada opsi yang disetel berdasarkan angka ini, dan uji tetap dijalankan apa pun hasilnya. Uji butuh izin terpisah.
 
 **Pembekuan:** `configs/llm_rerank_frozen.json` sudah ditulis, berisi konfigurasi, angka validasi, versi model dan pustaka, dan hash 5 file: `llm_rerank.py`, kedua skrip, tes, dan `hybrid_frozen.json`. Semua hash dicek cocok dengan file saat ini, dan manifest tidak memuat userid. Skrip uji hanya mau jalan setelah file ini di-commit dan working tree bersih.
+
+## Uji tahap LLM (21 Des 2026, run tunggal)
+
+Faisa commit dan push di `feadcf7` (working tree bersih), lalu memberi izin: "jalankan uji sekarang". Sebelum run, alokasi uji di proses baru mencapai 6,0 GiB, dan belum ada hasil atau penanda uji. `scripts/run_llm_rerank_test.py` dijalankan **sekali**, mulai 22.35 WIB. Durasinya 78 menit (4.692 detik), dan VRAM puncak 3,79 GiB. Tidak ada penyetelan dan tidak ada run ulang. Hasil agregat tanpa userid ada di `data/processed/results_llm_rerank_test_v6.json`; penandanya `llm_rerank_test_v6.started`.
+
+**Pengaman yang lolos:**
+- `hybrid_frozen.json` (62 hash) dan `llm_rerank_frozen.json` (5 hash): ter-commit, tree bersih.
+- Hash input, template, dan bobot model; konfigurasi beku; preflight CUDA ≥ 5 GiB.
+- Hybrid mereproduksi NDCG@10 uji utama per seed persis, untuk K = 5 dan K = 0.
+
+### Uji utama: TIDAK LULUS
+
+LLM-rerank − hybrid, cold start K = 5, semua item, NDCG@10, n = 324:
+
+**−0,0104 [−0,0178, −0,0033]**
+
+Batas bawah interval tidak di atas 0. Seluruh interval di bawah 0, jadi LLM-rerank secara signifikan **lebih buruk** dari hybrid. LLM lebih rendah di 5 dari 5 seed.
+
+| K = 5, n = 324 | NDCG@10 [95%] | Per seed 42–46 |
+| --- | --- | --- |
+| Hybrid | 0,0346 [0,0254, 0,0445] | 0,0352 / 0,0349 / 0,0339 / 0,0363 / 0,0328 |
+| LLM-rerank | 0,0243 [0,0175, 0,0317] | 0,0269 / 0,0215 / 0,0242 / 0,0234 / 0,0253 |
+| LLM-placebo | 0,0251 [0,0181, 0,0329] | 0,0248 / 0,0242 / 0,0254 / 0,0250 / 0,0262 |
+
+### Eksploratif (Holm atas 3 interval)
+
+| Selisih NDCG@10 | Rata-rata [95%] | p_boot | p_Holm |
+| --- | --- | --- | --- |
+| K = 5: LLM − LLM-placebo | −0,0008 [−0,0024, +0,0006] | 0,281 | 0,281 |
+| K = 0: LLM − hybrid | −0,0113 [−0,0192, −0,0038] | 0,003 | **0,010** |
+| K = 0: LLM − LLM-placebo | −0,0007 [−0,0016, +0,0001] | 0,093 | 0,186 |
+
+- K = 0, n = 324: hybrid 0,0324 [0,0238, 0,0417]; LLM 0,0211 [0,0145, 0,0286]; LLM-placebo 0,0218 [0,0151, 0,0294].
+- Recall film relevan di top-20 hybrid (uji): K = 5 sekitar 0,07–0,08 per seed; K = 0 sekitar 0,07–0,08.
+
+### Interpretasi
+
+- Di kedua segmen, rerank Qwen3.5-2B pointwise menurunkan NDCG@10 sekitar 30% dibanding urutan ranker hybrid. Penurunan di K = 0 tetap signifikan setelah Holm.
+- Skor kepribadian di prompt tidak membantu: LLM vs LLM-placebo mendekati 0 di kedua segmen, dan tidak ada yang signifikan. Ini sejalan dengan AC11 (hybrid vs placebo tidak lulus) dan dengan validasi.
+- Arah hasil uji sama dengan validasi (V: −0,0053 [−0,0165, +0,0061]). Di uji efeknya lebih besar, dan intervalnya tidak lagi memuat 0.
+- **Keterbatasan:**
+  - Hanya satu model kecil (2B) dan satu template.
+  - Mode generate tidak dipakai karena menyalin urutan masukan.
+  - Skor P(Yes) sempit (median 0,41).
+  - Sekitar 0,4% kandidat tanpa judul.
+  - Rerank hanya bisa mengubah urutan sekitar 7–12% film relevan yang masuk top-20.
