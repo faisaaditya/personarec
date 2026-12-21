@@ -255,6 +255,34 @@ Semua yang butuh GPU berjalan sekali di laptop dan menghasilkan file artefak.
 
 Daftar 243 profil dan model adalah turunan dari Personality 2018. Keduanya hanya dipublikasikan setelah izin tertulis GroupLens.
 
+## Tahap LLM (pasca-MVP)
+
+Keputusan Faisa, 21 Des 2026, berdasarkan pengukuran di `docs/llm_rerank_feasibility.md` (angka ringkas di `docs/bench_qwen35_2b.json`):
+
+- **Model:** Qwen/Qwen3.5-2B rev `15852e8c16360a2fea060d615a32b45270f8a8fc`, bf16, bagian teks saja, non-thinking, lokal di RTX 5060 (Linux/WSL2). Tidak ada paket baru (`fla`, `causal_conv1d`, `kernels`, `accelerate` tidak dipasang).
+- **Mode B:** reranker top-20 memakai skor satu forward pass, yaitu logit token label kandidat di posisi terakhir. Tidak ada generate.
+- **Seed 42–46,** sama dengan model utama. LLM-nya deterministik (greedy, tanpa sampling), sehingga variasi antar seed hanya berasal dari top-20 ranker dan permutasi placebo di hulu.
+- **Ukuran batch dibekukan di 4.** Top-1 berbeda 3–7% antara batch 1 dan batch 2/4/8 (padding kiri, bf16), jadi ukuran batch adalah bagian dari konfigurasi.
+- **Tanpa cache** untuk saat ini. Perkiraan waktu sekitar 1,5 menit per seed untuk 1.092 prompt.
+- **Mode A (generate listwise) tidak dipakai.** Sampel yang tersimpan hanya menyalin urutan masukan dan 13–17% keluarannya tidak valid. Ini dicatat sebagai keterbatasan.
+- **Syarat lingkungan (Windows):** RAM Windows harus cukup longgar (Docker Desktop ditutup, Available ≥ 3 GB). Kalau tidak, alokasi CUDA di WSL2 gagal jauh di bawah VRAM yang tersedia.
+- **Desain diputuskan (Faisa, 21 Des 2026: "Setuju semua", butir 1–7 di `docs/llm_rerank_feasibility.md`):**
+  - Kandidat diurutkan menurut peringkat hybrid.
+  - Skor memakai LLM murni (log-softmax atas 20 label). Seri dipecah dengan peringkat hybrid.
+  - Ada placebo LLM per seed (sifat dipermutasi di prompt).
+  - Manifest beku `configs/llm_rerank_frozen.json`.
+  - Guard: run sekali, offline, preflight CUDA ≥ 5 GiB, reproduksi NDCG hybrid persis, 10 film unik, konteks tanpa target.
+  - Urutan kerja: tes unit → smoke 30 pengguna V → validasi V (241) → pembekuan dan commit → uji sekali.
+- **Uji tahap LLM (didaftarkan sebelum validasi):** LLM-rerank − hybrid, cold start K = 5, semua item, NDCG@10, rata-rata per pengguna atas seed 42–46, bootstrap berpasangan 10.000 kali (seed 42), interval 95%. Lulus jika batas bawah > 0.
+  - Eksploratif dengan Holm: K = 5 LLM − LLM-placebo; K = 0 LLM − hybrid; K = 0 LLM − LLM-placebo.
+  - Uji tetap dijalankan apa pun hasil validasi. Validasi tidak dipakai untuk menyetel opsi.
+- **Perubahan skor (Faisa, 21 Des 2026: "Pilih 3"), dibuat sebelum ada angka NDCG:**
+  - Smoke test skor listwise A–T menunjukkan bias posisi kuat. Label teratas selalu A–E (A saja 53%), dan setelah urutan kandidat dibalik, film teratas tidak pernah sama (0 dari 30).
+  - Skor diganti menjadi **pointwise ya/tidak**: satu prompt pendek per film (sifat, konteks K = 5, satu kandidat), dan skornya log P("Yes") yang dinormalisasi atas {Yes, No}. Jadi ada 20 prompt per pengguna.
+  - Bagian lain tidak berubah: urutan dan pemecah seri hybrid, placebo LLM, batch 4, seed 42–46, uji yang didaftarkan, dan guard.
+- **Logit Yes/No dalam fp32 (Faisa, 21 Des 2026: "Pilih 2"), dibuat sebelum ada angka NDCG:** dua logit Yes/No = hidden state terakhir × baris bobot Yes/No dalam float32, sisa model tetap bf16. Alasannya: dengan logit bf16 hanya 5,8 dari 20 skor per pengguna yang berbeda. Smoke fp32 menghasilkan 20 dari 20 tanpa biaya kecepatan atau VRAM.
+- **Validasi (21 Des 2026, V, K = 5, n = 241, NDCG@10):** LLM − hybrid −0,0053 [−0,0165, +0,0061]; LLM − LLM-placebo +0,0004 [−0,0016, +0,0023]. Recall relevan di top-20 hybrid sekitar 0,12. Manifest `configs/llm_rerank_frozen.json` sudah ditulis. Uji tetap dijalankan sesuai pendaftaran, setelah commit dan izin terpisah.
+
 ## Edge cases
 
 - **Pengguna cold start tanpa rating (K = 0):** hanya skor kuis; kandidat dari profil kuis dan popularity.
@@ -276,7 +304,7 @@ Daftar 243 profil dan model adalah turunan dari Personality 2018. Keduanya hanya
 | D2 | Replikasi Lu dan Kan 2023; Quispe Palomino opsional | Diputuskan (Q2) |
 | D3 | Pengayaan sinopsis dengan LLM | Pasca-MVP |
 | D4 | Profil teks kuis dan embedding | Pasca-MVP |
-| D5 | LLM sebagai reranker | Pasca-MVP |
+| D5 | LLM sebagai reranker | Tahap LLM (pasca-MVP). 21 Des 2026: Qwen3.5-2B rev 15852e8, skor satu forward pass (pointwise ya/tidak per film sejak 21 Des 2026), seed 42–46, batch dibekukan di 4, tanpa cache; mode A tidak dipakai. Lihat Tahap LLM |
 | D6 | Penjelasan per rekomendasi | Pasca-MVP |
 | D7 | Two-Tower sebagai generator kandidat tambahan | Ditutup 18 Des 2026 sebagai pasca-MVP. Tidak memblokir MVP |
 | D8 | Instrumen kuis: TIPI sepuluh butir | Diputuskan. Lisensi TIPI belum dicek ulang, perlu dicek sebelum demo publik |

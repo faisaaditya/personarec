@@ -1,5 +1,47 @@
 # Catatan perubahan
 
+## 21 Des 2026: kelayakan Qwen3.5-2B sebagai reranker (hambatan RAM teratasi, kecepatan terukur)
+
+- Pengecekan awal: transformers 5.23.0 mendukung `qwen3_5`, GPU terlihat, dan bobot bf16 (4,55 GB) secara teori muat di 8 GB.
+- Faisa menyetujui unduhan Qwen/Qwen3.5-2B rev 15852e8 ke `HF_HOME`. Unduhan selesai, dan SHA-256 berkas safetensors cocok dengan HF.
+- Pengukuran kecepatan gagal karena CUDA OOM saat memuat model. Tes alokasi torch murni hanya mampu 0,5–1,9 GiB (berubah-ubah), padahal driver melaporkan 5–7 GiB kosong. Hal yang sama terjadi di venv lain, jadi masalahnya ada di level sistem (WSL/Windows), bukan di model.
+- Tidak ada paket yang dipasang dan tidak ada konfigurasi yang diubah. Rincian di `docs/llm_rerank_feasibility.md`.
+- Penyebab hambatan (dicek Faisa): RAM Windows penuh (Available 731 MB, Committed 26,3/28,2 GB). Setelah Docker Desktop dan aplikasi berat ditutup, alokasi tembus 6,0 GiB.
+- Pengukuran dijalankan ulang (sekali, skrip sama). Model teks dimuat dalam 7,5 detik dan memakai 3,5 GiB VRAM. Mode B (satu forward) mencapai 12,4 prompt/detik (batch 4). Mode A (generate) mencapai 1,30 prompt/detik (batch 8), dengan 13–17% keluaran tidak valid, dan sampel yang tersimpan berupa urutan identitas. VRAM puncak ≤ 4,3 GiB.
+- Perkiraan untuk 1/3/5 seed (1.092 prompt per seed): A ~14/42/70 menit, B ~1,5/4,4/7,4 menit. Keputusan menunggu Faisa.
+- Keputusan Faisa: "Mode B, 5 seed". Seed 42–46, batch dibekukan di 4, tanpa cache, mode A tidak dipakai (salin urutan dicatat sebagai keterbatasan). Dicatat di PRD (D5 dan bagian baru Tahap LLM) dan di `docs/llm_rerank_feasibility.md`.
+- `docs/bench_qwen35_2b.json` (baru): angka ringkas bench, tanpa userid, judul, atau sampel keluaran.
+- Usulan desain implementasi (prompt, skor, placebo, manifest, guard, file, urutan validasi) ditulis di `docs/llm_rerank_feasibility.md`. Belum diputuskan, dan data uji belum disentuh.
+- Keputusan Faisa: "Setuju semua" (butir 1–7 beserta rekomendasi). Dicatat di PRD (Tahap LLM, termasuk uji yang didaftarkan sebelum validasi).
+- Kode baru: `src/personarec/llm_rerank.py`, `scripts/run_llm_rerank_validation.py`, `scripts/run_llm_rerank_test.py` (belum dijalankan), dan `tests/test_llm_rerank.py` (10 tes; suite 147 lulus). File yang di-hash hybrid tidak diubah.
+- Smoke test di 30 pengguna V (seed 42, tanpa NDCG):
+  - Reproduksi hybrid persis; VRAM puncak 4,0 GiB; 8,3 prompt/detik (prompt 678 token).
+  - **Bias posisi kuat:** label teratas selalu A–E, dan film teratas tidak pernah sama setelah urutan dibalik.
+  - Validasi penuh dan uji belum dijalankan.
+- Keputusan Faisa: "Pilih 3". Skor diganti menjadi pointwise ya/tidak per film: log P(Yes) dinormalisasi atas {Yes, No}, 20 prompt per pengguna. **Perubahan dibuat sebelum ada angka NDCG.** Temuan bias posisi dan perubahan ini dicatat di PRD (Tahap LLM) dan `docs/llm_rerank_feasibility.md`.
+- `llm_rerank.py`, kedua skrip, dan tes diperbarui (tes LLM 11; suite 148 lulus). Hasil smoke listwise lama disimpan sebagai `data/processed/llm_rerank_smoke_listwise_v6.json`.
+- Smoke pointwise di 30 pengguna V (seed 42, tanpa NDCG; diulang dari awal setelah container restart):
+  - Reproduksi hybrid persis; VRAM puncak 3,8 GiB; 24,3 prompt/detik.
+  - P(Yes) sempit (0,18–0,59), dan rata-rata hanya 5,8 nilai skor berbeda dari 20 per pengguna, sehingga seri sering dipecah oleh hybrid.
+  - Tidak ada bias posisi (Spearman vs hybrid 0,06). Overlap top-10 dengan hybrid 5,9 film; dengan placebo 8,3 film.
+  - Perkiraan waktu: validasi penuh ~40 menit, uji ~1,5 jam. Validasi penuh dan uji belum dijalankan.
+- Keputusan Faisa: "Pilih 2". Dua logit Yes/No dihitung dalam float32 (hidden state terakhir × baris bobot Yes/No), sisa model tetap bf16. **Perubahan dibuat sebelum ada angka NDCG.** Ditambah cek konsistensi (berhenti jika selisih > 0,5), 1 tes baru (suite 149 lulus), dan `answer_logits_dtype` dikunci di manifest dan skrip uji.
+- Smoke fp32 di 30 pengguna V yang sama:
+  - Nilai skor berbeda per pengguna naik dari 5,8 menjadi 20 dari 20.
+  - Kecepatan (24,5 prompt/detik) dan VRAM (3,8 GiB) sama dengan bf16. Selisih logit terhadap bf16 maksimum 0,06.
+  - Overlap top-10 dengan placebo 9,1 dari 10: pengaruh kepribadian kecil.
+  - Hasil bf16 disimpan sebagai `data/processed/llm_rerank_smoke_pointwise_bf16_v6.json`. Validasi penuh dan uji belum dijalankan.
+- Faisa: "lanjut validas". Validasi penuh dijalankan dua kali, dan keduanya **berhenti di guard GPU** sebelum model dimuat: alokasi hanya mencapai 3,5 GiB (< 5 GiB).
+  - Reproduksi hybrid V untuk kelima seed persis di kedua run.
+  - Melepas memori CPU (RSS 1,3 GiB) tidak membantu, jadi perubahan itu dikembalikan.
+  - Proses baru setelahnya hanya bisa 5,0–6,0 GiB. Dugaan: RAM Windows tertekan lagi.
+  - Tidak ada angka NDCG, hasil validasi, atau manifest LLM. Uji tidak disentuh.
+- Faisa: "RAM sudah lega, ulang". Run ketiga (skrip sama) selesai dalam ~44 menit: 48.200 prompt, 22,5 prompt/detik, VRAM puncak 3,79 GiB. Data uji tidak disentuh.
+  - Validasi V, K = 5, n = 241, NDCG@10: hybrid 0,0519; LLM 0,0466; LLM-placebo 0,0462.
+  - LLM − hybrid −0,0053 [−0,0165, +0,0061], lebih rendah di 5 dari 5 seed. LLM − placebo +0,0004 [−0,0016, +0,0023].
+  - Recall relevan di top-20 hybrid sekitar 0,12.
+  - `configs/llm_rerank_frozen.json` ditulis (hash 5 file, cocok). Menunggu commit Faisa dan izin terpisah untuk uji.
+
 ## 20 Des 2026: MiniLM untuk AC9 ditutup; repo privat di GitHub
 
 - Faisa: "Setuju, catat di docs". Model card all-MiniLM-L6-v2 dicek di sesi utama:

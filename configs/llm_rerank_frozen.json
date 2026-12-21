@@ -1,0 +1,142 @@
+{
+  "created_utc": "2026-12-21T15:26:01Z",
+  "decisions": "docs/llm_rerank_feasibility.md (21 Des 2026)",
+  "test_data_used": false,
+  "segment": "k5",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "n_users": 241,
+  "template_sha256": "ed66d285c91969345fdc2ad1391150a9e12537c4291a57e88e60ed44fe2c1385",
+  "model": {
+    "model_id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "weights_sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1",
+    "torch": "2.14.1+cu132",
+    "transformers": "5.23.0"
+  },
+  "speed": {
+    "load_s": 11.078209174000222,
+    "vram_after_load_gib": 3.505209445953369,
+    "peak_vram_gib": 3.7904000282287598,
+    "peak_reserved_gib": 3.833984375,
+    "prompts": 48200,
+    "prompts_per_s": 22.53468903694555,
+    "prefill_tok_per_s": 5379.757741503581,
+    "mean_prompt_tokens": 238.73228215767634,
+    "argmax_not_yes_no_pct": 0.0,
+    "yes_no_mass_median": 0.962511271238327,
+    "yes_no_mass_min": 0.8612552881240845,
+    "seconds_per_user": 0.8875205673887963,
+    "batch_size": 4,
+    "answer_logits_dtype": "float32",
+    "max_abs_diff_fp32_vs_bf16_answer_logits": 0.06053733825683594,
+    "unknown_title_candidates_pct": 0.43568464730290457
+  },
+  "validation": {
+    "ndcg10": {
+      "hybrid": {
+        "mean": 0.05189084047826132,
+        "ci_low": 0.039553479167179335,
+        "ci_high": 0.06514646799396316,
+        "n_users": 241
+      },
+      "llm": {
+        "mean": 0.04659127503000649,
+        "ci_low": 0.035339746729809426,
+        "ci_high": 0.05878271158958254,
+        "n_users": 241
+      },
+      "llm_placebo": {
+        "mean": 0.04621331008252583,
+        "ci_low": 0.03483279763946443,
+        "ci_high": 0.05854760693097534,
+        "n_users": 241
+      }
+    },
+    "ndcg10_per_seed": {
+      "hybrid": [
+        0.051296066513036566,
+        0.04992247342752353,
+        0.05456474027443842,
+        0.053336816139212595,
+        0.05033410603709551
+      ],
+      "llm": [
+        0.05005091305708343,
+        0.04751157130105045,
+        0.04420973734210144,
+        0.04676889535577848,
+        0.04441525809401865
+      ],
+      "llm_placebo": [
+        0.04920647668867083,
+        0.04354022197933996,
+        0.04487928100357623,
+        0.04782626855280639,
+        0.04561430218823574
+      ]
+    },
+    "diff": {
+      "llm-hybrid": {
+        "mean": -0.005299565448254832,
+        "ci_low": -0.016544910792923515,
+        "ci_high": 0.0061343377300724184,
+        "n_users": 241
+      },
+      "llm-llm_placebo": {
+        "mean": 0.0003779649474806636,
+        "ci_low": -0.0015859391397994287,
+        "ci_high": 0.0022610351787562192,
+        "n_users": 241
+      }
+    },
+    "candidate_recall_relevant_at20_per_seed": [
+      0.12028985507246377,
+      0.11884057971014493,
+      0.1144927536231884,
+      0.12608695652173912,
+      0.11014492753623188
+    ]
+  },
+  "config": {
+    "scoring": "pointwise yes/no",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "k_in": 20,
+    "k_out": 10,
+    "batch_size": 4,
+    "dtype": "bfloat16",
+    "padding_side": "left",
+    "enable_thinking": false,
+    "candidate_order": "hybrid rank (prompt per film)",
+    "score": "log P(Yes) normalized over {Yes, No}",
+    "answer_logits_dtype": "float32",
+    "tie_break": "hybrid rank",
+    "modes": [
+      "llm",
+      "llm_placebo"
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "artifact_sha256": {
+    "src/personarec/llm_rerank.py": "d5ac29cb7fa0f686de6e0a10788f79292d0bb4efa533a61412ecf9960c3aaddb",
+    "scripts/run_llm_rerank_validation.py": "01e9e687d13d36b5e7726983168abfd8d06f68ecffd94db46333b324f8bf2f1a",
+    "scripts/run_llm_rerank_test.py": "978582820107e3457a3469775c184d9e284d2ac54fa33ae86352e857a3da300c",
+    "tests/test_llm_rerank.py": "709db34b9009fdbe277502123bf234861269e32fd8502b0806ec54ec029d9572",
+    "configs/hybrid_frozen.json": "ccb9229bed9e384b4beff918c6327199e24113f9a8dee2c5243a856f9452a25b"
+  },
+  "note": "Dibekukan sebelum uji. Uji hanya setelah Faisa commit file ini dan memberi izin terpisah."
+}

@@ -1,0 +1,159 @@
+{
+ "date": "2026-12-21",
+ "source": "scratchpad bench_qwen35.py (run tunggal, setelah RAM Windows dibebaskan)",
+ "script_sha256": "15b9629338743880f43373d0959e4b1454e239179d42940d5a5ec8cf07dafcde",
+ "weights_sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1",
+ "env": {
+  "os": "Linux WSL2",
+  "torch": "2.14.1+cu132",
+  "transformers": "5.23.0",
+  "gpu": "RTX 5060 Laptop 8 GB",
+  "fla": false,
+  "causal_conv1d": false
+ },
+ "setup": {
+  "n_prompts": 30,
+  "n_warmup": 3,
+  "n_candidates": 20,
+  "users": "30 cold start, seed 42, hanya skor kepribadian",
+  "candidates": "20 film acak movies.csv, bukan keluaran ranker",
+  "dtype": "bfloat16",
+  "padding": "left",
+  "thinking": false
+ },
+ "note_mode_A": "sampel tersimpan (2 per batch) semuanya urutan identitas [1]>...>[20]; tidak dipakai",
+ "model": "Qwen/Qwen3.5-2B",
+ "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "class": "Qwen3_5ForCausalLM",
+ "load_s": 7.49,
+ "vram_after_load_gib": 3.505,
+ "n_params": 1881825088,
+ "prompt_len": {
+  "A": {
+   "min": 505,
+   "median": 525.5,
+   "max": 564
+  },
+  "B": {
+   "min": 449,
+   "median": 469.5,
+   "max": 508
+  }
+ },
+ "eos": "<|im_end|>",
+ "pad": "<|endoftext|>",
+ "runs": [
+  {
+   "mode": "B",
+   "bs": 1,
+   "wall_s": 3.4133,
+   "prompts_per_s": 8.7891,
+   "median_call_s": 0.1066,
+   "median_s_per_prompt": 0.1066,
+   "peak_vram_gib": 3.62,
+   "peak_reserved_gib": 3.6445,
+   "prefill_tok_per_s": 4269.7851,
+   "invalid_pct": 0.0,
+   "argmax_not_label_pct": 0.0,
+   "top1_agree_vs_bs1_pct": 100.0
+  },
+  {
+   "mode": "B",
+   "bs": 2,
+   "wall_s": 2.484,
+   "prompts_per_s": 12.0775,
+   "median_call_s": 0.1615,
+   "median_s_per_prompt": 0.0807,
+   "peak_vram_gib": 3.708,
+   "peak_reserved_gib": 3.748,
+   "prefill_tok_per_s": 5834.2498,
+   "invalid_pct": 0.0,
+   "argmax_not_label_pct": 0.0,
+   "top1_agree_vs_bs1_pct": 93.3333
+  },
+  {
+   "mode": "B",
+   "bs": 4,
+   "wall_s": 2.425,
+   "prompts_per_s": 12.3712,
+   "median_call_s": 0.3154,
+   "median_s_per_prompt": 0.0789,
+   "peak_vram_gib": 3.8797,
+   "peak_reserved_gib": 3.9824,
+   "prefill_tok_per_s": 5941.9348,
+   "invalid_pct": 0.0,
+   "argmax_not_label_pct": 0.0,
+   "top1_agree_vs_bs1_pct": 93.3333
+  },
+  {
+   "mode": "B",
+   "bs": 8,
+   "wall_s": 2.5348,
+   "prompts_per_s": 11.8352,
+   "median_call_s": 0.6621,
+   "median_s_per_prompt": 0.0828,
+   "peak_vram_gib": 4.223,
+   "peak_reserved_gib": 4.5391,
+   "prefill_tok_per_s": 5649.2078,
+   "invalid_pct": 0.0,
+   "argmax_not_label_pct": 0.0,
+   "top1_agree_vs_bs1_pct": 96.6667
+  },
+  {
+   "mode": "A",
+   "bs": 1,
+   "wall_s": 109.583,
+   "prompts_per_s": 0.2738,
+   "median_call_s": 3.5088,
+   "median_s_per_prompt": 3.5088,
+   "peak_vram_gib": 3.6288,
+   "peak_reserved_gib": 4.5449,
+   "prefill_tok_per_s": 4464.54,
+   "decode_tok_per_s": 27.0256,
+   "gen_tok_mean": 95.4667,
+   "invalid_pct": 13.3333
+  },
+  {
+   "mode": "A",
+   "bs": 2,
+   "wall_s": 59.5885,
+   "prompts_per_s": 0.5035,
+   "median_call_s": 3.7264,
+   "median_s_per_prompt": 1.8632,
+   "peak_vram_gib": 3.729,
+   "peak_reserved_gib": 4.5449,
+   "prefill_tok_per_s": 5759.1825,
+   "decode_tok_per_s": 50.344,
+   "gen_tok_mean": 95.3,
+   "invalid_pct": 16.6667
+  },
+  {
+   "mode": "A",
+   "bs": 4,
+   "wall_s": 35.3965,
+   "prompts_per_s": 0.8475,
+   "median_call_s": 4.2771,
+   "median_s_per_prompt": 1.0693,
+   "peak_vram_gib": 3.9119,
+   "peak_reserved_gib": 4.5449,
+   "prefill_tok_per_s": 5916.7574,
+   "decode_tok_per_s": 87.6237,
+   "gen_tok_mean": 95.4667,
+   "invalid_pct": 13.3333
+  },
+  {
+   "mode": "A",
+   "bs": 8,
+   "wall_s": 23.0943,
+   "prompts_per_s": 1.299,
+   "median_call_s": 6.0867,
+   "median_s_per_prompt": 0.7608,
+   "peak_vram_gib": 4.2816,
+   "peak_reserved_gib": 4.9258,
+   "prefill_tok_per_s": 5380.1321,
+   "decode_tok_per_s": 142.3298,
+   "gen_tok_mean": 95.4667,
+   "invalid_pct": 13.3333
+  }
+ ]
+}
