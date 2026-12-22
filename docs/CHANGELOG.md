@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 22 Des 2026: README diperbarui dengan hasil tahap LLM
+
+- Faisa: "Rapikan README dan CV". README (tetap berbahasa Inggris) diperbarui; angka diambil dari `docs/llm_rerank_feasibility.md`, angka lain tidak diubah.
+  - **Pembuka:** ditambah pertanyaan tahap LLM dan hasil negatifnya.
+  - **Design:** butir baru reranker LLM. Butir Freezing menyebut `configs/llm_rerank_frozen.json`.
+  - **Results:** subbagian baru "LLM reranking" berisi tabel K = 5, kedua selisih, K = 0 p_Holm 0,010, dua perubahan desain sebelum NDCG, dan keterbatasan. Kalimat "73 interval" diperjelas sebagai milik uji utama. Baris VRAM ditambah puncak tahap LLM (3,79 GiB, sekitar 63% dari ~6,0 GiB yang bisa dialokasikan). "Limitations" diberi label untuk pipeline utama.
+  - **Reproducing:** tiga perintah skrip LLM, kebutuhan cache model (rev, SHA-256), dan catatan RAM Windows untuk CUDA di WSL2.
+  - **Citations:** ditambah Qwen3.5-2B (Apache-2.0, bobot tidak didistribusikan).
+  - Klaim SASRec tetap "not concluded". Sitasi dataset dan pernyataan non-endorsement GroupLens tidak diubah.
+
 ## 21 Des 2026: uji tahap LLM (run tunggal), tidak lulus
 
 - Faisa commit dan push (`feadcf7`), lalu: "jalankan uji sekarang". `scripts/run_llm_rerank_test.py` dijalankan sekali (78 menit, VRAM puncak 3,79 GiB). Semua pengaman lolos, termasuk reproduksi NDCG hybrid uji utama yang persis.

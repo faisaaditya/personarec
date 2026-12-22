@@ -2,7 +2,7 @@
 
 A two-stage movie recommender that asks new users a ten-item personality questionnaire (TIPI) instead of ratings, built to test one question: **does personality help recommend movies to people with no rating history?**
 
-Under a preregistered test, it did not. Personality scores were no better than the same scores shuffled across users. This repository documents how the system was built, how the evaluation was locked before the test data was opened, and what the null result looks like.
+Under a preregistered test, it did not. Personality scores were no better than the same scores shuffled across users. A follow-up stage asked whether a small local LLM could rerank the top 20 better than the trained ranker. It could not: the LLM made the lists significantly worse, and personality in the prompt made no difference. This repository documents how the system was built, how each evaluation was locked before the test data was opened, and what the negative results look like.
 
 The full specification is in [docs/PRD.md](docs/PRD.md). Decision logs and per-step results are in [docs/](docs/), written in Indonesian.
 
@@ -13,7 +13,8 @@ The full specification is in [docs/PRD.md](docs/PRD.md). Decision logs and per-s
 - **Ranking:** LightGBM LambdaRank with candidate scores, film features and the five trait scores. There are separate rankers for new users with 0 ratings, new users with 5 ratings, and warm users.
 - **Controls:** a placebo model with trait vectors permuted across users, and a no-personality model. Each has 5 seeds and the same pipeline otherwise.
 - **Evaluation:** NDCG@10 with rating as gain. Films a user already rated are excluded from candidates. Paired bootstrap (10,000 resamples) gives 95% intervals, with Holm correction across all exploratory intervals.
-- **Freezing:** all 45 models, configuration and code are hashed in `configs/hybrid_frozen.json`. Every test script refuses to run unless the hashes match, the manifest is committed and the working tree is clean. Each test ran once; nothing was retuned after results were seen.
+- **LLM reranker (follow-up stage):** Qwen3.5-2B (bf16, run locally) scores each of the hybrid's top 20 films with one short prompt: the user's Big Five scores, their 5 context ratings and one film, ending in "Would this user enjoy this movie? Answer Yes or No." The score is log P(Yes) over {Yes, No}, with those two logits computed in fp32. Ties go to the hybrid's order. A placebo version puts shuffled trait scores in the prompt.
+- **Freezing:** all 45 models, configuration and code are hashed in `configs/hybrid_frozen.json`; the LLM stage has its own manifest, `configs/llm_rerank_frozen.json` (model weights hash, prompt template hash, batch size, seeds). Every test script refuses to run unless the hashes match, the manifest is committed and the working tree is clean. Each test ran once; nothing was retuned after results were seen.
 
 ## Results
 
@@ -26,13 +27,29 @@ The full specification is in [docs/PRD.md](docs/PRD.md). Decision logs and per-s
 | Hybrid vs ItemKNN, warm users | Not better: −0.0019 [−0.0073, +0.0034] |
 | Replication of Lu & Kan (2023), NCF with personality vs placebo | Opposite direction: −0.0013 [−0.0043, +0.0017] |
 | Rounding the quiz to 3 levels per trait | Negligible loss: +0.0006 [−0.0019, +0.0031] (1.9%) |
-| GPU memory (RTX 5060 8 GB, limit 80% of available) | Within limit for every GPU step (peak 54.9%) |
+| GPU memory (RTX 5060 8 GB, limit 80% of available) | Within limit for every GPU step (peak 54.9% before the LLM stage; LLM reranker 3.79 GiB, about 63% of the ~6.0 GiB that could be allocated) |
 
-None of the 73 exploratory intervals is significant after Holm correction (smallest p_Holm 0.131). A SASRec comparison was run but is **not concluded**: early stopping halted 3 of its 5 seeds before they learned, so that comparison says nothing about the hybrid.
+In the main test, none of the 73 exploratory intervals is significant after Holm correction (smallest p_Holm 0.131). A SASRec comparison was run but is **not concluded**: early stopping halted 3 of its 5 seeds before they learned, so that comparison says nothing about the hybrid.
 
 **Reading:** personality carries a small signal about genre taste in this data, but it did not translate into better top-10 lists. Where the hybrid beats popularity for new users, the shuffled-personality model gains just as much, so the gain comes from the ranking pipeline, not from personality.
 
-**Limitations:** candidate recall on test is low (0.14–0.17 of relevant films reach the ranker), the 0-rating ranker learns little, and for cold-start test rows dated before T the training data is newer than the test data.
+### LLM reranking (follow-up stage)
+
+Registered before validation: LLM rerank vs hybrid, new users with 5 ratings, NDCG@10, mean over 5 seeds, paired bootstrap, pass if the 95% interval is above 0. The test ran once, after validation and freezing.
+
+| New users with 5 ratings, n = 324 | NDCG@10 [95%] |
+| --- | --- |
+| Hybrid (top 10 of the ranker) | 0.0346 [0.0254, 0.0445] |
+| LLM rerank of the hybrid's top 20 | 0.0243 [0.0175, 0.0317] |
+| LLM rerank, shuffled personality in the prompt | 0.0251 [0.0181, 0.0329] |
+
+- **LLM − hybrid: −0.0104 [−0.0178, −0.0033].** The test fails: the LLM is significantly worse, lower in all 5 seeds.
+- **LLM − placebo: −0.0008 [−0.0024, +0.0006].** Personality in the prompt has no measurable effect.
+- New users with 0 ratings (exploratory, Holm over 3 intervals): LLM − hybrid −0.0113 [−0.0192, −0.0038], p_Holm 0.010.
+- Two design changes were made on validation users before any NDCG was computed: a listwise prompt (pick one of A–T) was dropped because the model picked mostly by label position, and the Yes/No logits were moved to fp32 because bf16 left only about 6 distinct scores out of 20 per user.
+- Limitations: one small model (2B) and one prompt template; only about 7–8% of relevant test films reach the top 20, which caps what any reranker can gain.
+
+**Limitations of the main pipeline:** candidate recall on test is low (0.14–0.17 of relevant films reach the ranker), the 0-rating ranker learns little, and for cold-start test rows dated before T the training data is newer than the test data.
 
 ## Demo
 
@@ -64,8 +81,13 @@ Raw data is not in the repository (see the data rules in the PRD). Put these fil
 ~/venvs/personarec/bin/python scripts/run_ac4.py        # AC4 Lu & Kan replication (GPU, ~3 h), ONCE, only after commit, docs/ac4.md
 setsid nohup ~/venvs/personarec/bin/python scripts/run_ac3.py > /tmp/ac3.log 2>&1 < /dev/null &  # AC3 (GPU), ONCE, only after commit, docs/ac3.md
 ~/venvs/personarec/bin/python scripts/build_demo.py     # static demo (no test data), only after commit, docs/demo.md
+HF_HUB_OFFLINE=1 ~/venvs/personarec/bin/python scripts/run_llm_rerank_validation.py --smoke  # GPU, 30 validation users, no NDCG
+HF_HUB_OFFLINE=1 ~/venvs/personarec/bin/python scripts/run_llm_rerank_validation.py  # GPU, ~45 min, writes configs/llm_rerank_frozen.json
+HF_HUB_OFFLINE=1 ~/venvs/personarec/bin/python scripts/run_llm_rerank_test.py  # GPU, ~80 min, ONCE, only after commit
 ~/venvs/personarec/bin/python -m pytest -q
 ```
+
+The LLM scripts expect Qwen/Qwen3.5-2B at revision `15852e8c` in the local Hugging Face cache (about 4.6 GB, checked by SHA-256) and refuse to start unless 5 GiB of GPU memory can actually be allocated. On WSL2 that allocation fails far below the free VRAM when Windows itself is short of RAM; closing Docker Desktop and other heavy Windows apps fixed it (details in docs/llm_rerank_feasibility.md).
 
 Training and evaluation use `personarec.data.load_ratings_dedup` and `personarec.split.load_frozen_split` (see docs/split_v6.md). The one-shot scripts refuse to run a second time.
 
@@ -74,5 +96,6 @@ Training and evaluation use `personarec.data.load_ratings_dedup` and `personarec
 - Nguyen, T.T., Maxwell Harper, F., Terveen, L. et al. Inf Syst Front (2018) 20: 1173. https://doi.org/10.1007/s10796-017-9782-y
 - F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4. https://doi.org/10.1145/2827872
 - Questionnaire: Ten-Item Personality Inventory (Gosling, Rentfrow & Swann, 2003).
+- LLM: Qwen3.5-2B (Qwen team, Apache-2.0), used locally; the weights are not redistributed.
 
 This project is not endorsed by the University of Minnesota or the GroupLens Research Group. The data is used for non-commercial research only, and neither the raw data nor files derived from it that contain user IDs are redistributed.
