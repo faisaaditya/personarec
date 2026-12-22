@@ -287,6 +287,15 @@ Keputusan Faisa, 21 Des 2026, berdasarkan pengukuran di `docs/llm_rerank_feasibi
   - Eksploratif (Holm): K = 0 LLM − hybrid −0,0113 [−0,0192, −0,0038], p_Holm 0,010. LLM − LLM-placebo tidak signifikan (K = 5 −0,0008; K = 0 −0,0007).
   - Kesimpulan: dengan Qwen3.5-2B, skor pointwise, dan prompt ini, rerank LLM tidak menambah nilai dan kepribadian di prompt tidak berpengaruh. Rincian di `docs/llm_rerank_feasibility.md`.
 
+## Diagnosis recall kandidat dan ranker (pasca-uji, ditutup)
+
+Faisa, 22 Des 2026 ("nomer 4", "1 lalu 2", "Pilih 1"). Hanya data V, tanpa data uji dan tanpa perubahan kode repo. Rincian di `docs/candidate_recall.md`.
+
+- Pool kandidat (50 per sumber) memuat 24–29% film relevan, tetapi top-20 ranker hanya setara popularity top-20: K = 0 0,119 vs 0,110; K = 5 0,118 vs 0,110; hangat 0,090 vs 0,095.
+- Ranker K = 0 berhenti di iterasi 2, 7, 42, 4, 3. Gain didominasi fitur popularitas dan film; porsi fitur sifat 14–20%.
+- ItemKNN k 100/200 tidak menaikkan recall pool gabungan (K = 5 0,287 → 0,281/0,280; hangat turun ke sekitar 0,24).
+- **Keputusan:** fase ditutup tanpa kode baru; temuan dicatat sebagai keterbatasan di README. Perbaikan apa pun di masa depan butuh uji baru yang didaftarkan terpisah; data uji sudah dipakai dua kali.
+
 ## Edge cases
 
 - **Pengguna cold start tanpa rating (K = 0):** hanya skor kuis; kandidat dari profil kuis dan popularity.

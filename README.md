@@ -51,6 +51,19 @@ Registered before validation: LLM rerank vs hybrid, new users with 5 ratings, ND
 
 **Limitations of the main pipeline:** candidate recall on test is low (0.14–0.17 of relevant films reach the ranker), the 0-rating ranker learns little, and for cold-start test rows dated before T the training data is newer than the test data.
 
+**Post-hoc diagnosis: the ranker mostly ranks by popularity.** After both tests, the frozen rankers were reproduced exactly on validation users (no test data, 5 seeds) to see where relevant films are lost. Details are in [docs/candidate_recall.md](docs/candidate_recall.md); the measurement scripts were one-off and are not in the repository.
+
+| Validation users | Relevant films in the candidate pool | Ranker top 20 | Popularity top 20 |
+| --- | --- | --- | --- |
+| New, 0 ratings | 0.241 | 0.119 | 0.110 |
+| New, 5 ratings | 0.287 | 0.118 | 0.110 |
+| Warm | 0.265 | 0.090 | 0.095 |
+
+- The ranker's top 20 is about as good as popularity's top 20, and for new users more than half of its 20 films are the same. Relevant films in the pool usually land in the top third of the ranker's list but not in the top 20.
+- The 0-rating rankers stop after 2, 7, 42, 4 and 3 boosting rounds. Most of the gain comes from popularity and film features (number of ratings, year, mean rating, popularity score); trait features take 14–20%, which given the main test is most likely noise.
+- More ItemKNN neighbours (k = 100 or 200 instead of 20) raise ItemKNN's own recall for new users with 5 ratings (0.09 to about 0.15 at 50) but not the pool's (0.287 to 0.281 and 0.280), and lower it for warm users (0.265 to about 0.24).
+- So with 0–5 ratings per user, this data gives little signal beyond popularity, and better candidates alone would not fix the ranking. This phase is closed here; any new comparison on the test users would have to be registered as a new test, and the test data has already been used twice.
+
 ## Demo
 
 A static page lets a visitor answer the TIPI, maps the answers to one of 243 profiles (3 levels × 5 traits), and shows the hybrid's precomputed top 10 next to the popularity baseline. The page carries the results above, so it does not claim that personality personalizes the lists.

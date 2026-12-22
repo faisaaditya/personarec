@@ -1,5 +1,21 @@
 # Catatan perubahan
 
+## 22 Des 2026: fase recall kandidat ditutup
+
+- Faisa: "Pilih 1". Tidak ada kode baru. Temuan "ranker ≈ popularity" (recall top-20 ranker vs popularity per segmen, early stopping ranker K = 0, fitur dominan, ItemKNN 100/200 tidak menaikkan pool) ditambahkan ke README sebagai keterbatasan, dengan tautan ke `docs/candidate_recall.md`.
+- PRD: bagian baru "Diagnosis recall kandidat dan ranker (pasca-uji, ditutup)". `docs/candidate_recall.md`: bagian penutupan fase.
+- Klaim lain di README tidak berubah (SASRec tetap "not concluded"; sitasi dan pernyataan GroupLens tidak diubah).
+
+## 22 Des 2026: pengukuran recall kandidat di validasi
+
+- Faisa: "nomer 4" (perbaiki recall kandidat dulu). Recall@20/50/100/200 per generator dan gabungan, untuk K = 0, K = 5, dan hangat, diukur **hanya di V**; data uji tidak dibaca dan kode repo tidak berubah. Hasil di `docs/candidate_recall.md`.
+- Pool sekarang (50 per sumber) memuat 24–29% film relevan. Pada K = 5, top-20 ranker hanya 12%, setara popularity top-20 (11%). ItemKNN K = 5 jenuh di 9,6%. Konten lemah (3% @50).
+- Faisa: "1 lalu 2". Ranker validasi direproduksi persis (3 segmen × 5 seed) di V.
+  - Top-20 ranker hampir sama dengan popularity top-20: K = 0 0,119 vs 0,110; K = 5 0,118 vs 0,110; hangat 0,090 vs 0,095.
+  - Ranker K = 0 berhenti di iterasi 2–42. Fitur dominan adalah fitur popularitas dan film.
+  - ItemKNN k 100/200 tidak menaikkan recall pool gabungan (K = 5 0,287 → 0,281/0,280; hangat turun).
+  - Rincian di `docs/candidate_recall.md`. Kode repo tidak berubah.
+
 ## 22 Des 2026: README diperbarui dengan hasil tahap LLM
 
 - Faisa: "Rapikan README dan CV". README (tetap berbahasa Inggris) diperbarui; angka diambil dari `docs/llm_rerank_feasibility.md`, angka lain tidak diubah.
