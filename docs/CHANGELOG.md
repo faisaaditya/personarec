@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 22 Des 2026: README disusun ulang mengikuti README retail-two-stage-recsys
+
+- Faisa: "perbaiki readme dengan mencontoh readme dari repo ini https://github.com/faisaaditya/retail-two-stage-recsys"; kerangka disetujui ("Setuju, pilih a"). Repo retail hanya dibaca.
+- Susunan baru: masalah dan jawaban singkat, tabel ringkas 3 baris, baris isi, How it works (diagram Mermaid, desain, aturan evaluasi), What I found, Why I built this, Run it (dikelompokkan: pipeline utama, uji sekali jalan, tahap LLM), Demo, Full results (pipeline utama, LLM, diagnosis ranker ≈ popularity), Layout, Limitations and next steps, Docs, Data citations and terms.
+- "Why I built this": awalnya placeholder (pilihan a), lalu Faisa: "buatkan saja kalimatnya"; diisi satu paragraf tentang motivasi (skripsi sequential recommendation, masalah cold start, uji yang didaftarkan sebelumnya, ranker + LLM, melaporkan hasil negatif).
+- Semua angka diperiksa otomatis terhadap README lama: tidak ada angka yang hilang atau berubah. SASRec tetap "not concluded"; sitasi dan pernyataan non-endorsement GroupLens tidak diubah. Demo tetap lokal, tanpa tautan, gambar, atau rekaman; kalimat "A recording will be added here" dihapus.
+- Tidak ditiru: badge CI (tidak ada workflow), bagian API, dan License (repo belum punya file LICENSE).
+
 ## 22 Des 2026: fase recall kandidat ditutup
 
 - Faisa: "Pilih 1". Tidak ada kode baru. Temuan "ranker ≈ popularity" (recall top-20 ranker vs popularity per segmen, early stopping ranker K = 0, fitur dominan, ItemKNN 100/200 tidak menaikkan pool) ditambahkan ke README sebagai keterbatasan, dengan tautan ke `docs/candidate_recall.md`.
