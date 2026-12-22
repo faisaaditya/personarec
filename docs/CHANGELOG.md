@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 22 Des 2026: EDA data latih dan "Data at a glance" di README
+
+- Faisa: "kenapa tidak ada EDA nya", lalu "1 + 2". Sebelumnya ringkasan data hanya tersebar di PRD, `split_v6.md`, dan `ac1.md`.
+- Skrip baru `scripts/run_eda.py` (numpy dan pandas, tanpa paket baru). Hanya data latih (rating hangat t < T setelah deduplikasi) dan skor kepribadian pengguna hangat; tidak ada data uji, userid, atau baris data yang ditulis. Hasil di `docs/eda.md`.
+- Angka utama: 646.552 rating latih dari 1.431 pengguna atas 24.137 film (kepadatan 1,87%); median 248 rating per pengguna; 1% film terpopuler memegang 21,6% rating, 10% memegang 72,6%; 59,3% film punya ≤ 5 rating; 36,8% rating latih dari 2015; rata-rata rating 3,405.
+- README: bagian baru "Data at a glance" (angka lama dari PRD dan AC1 ditambah angka EDA), tautan di baris isi dan di Docs, dan perintah `run_eda.py` di Run it. Angka lain tidak berubah.
+
 ## 22 Des 2026: README disusun ulang mengikuti README retail-two-stage-recsys
 
 - Faisa: "perbaiki readme dengan mencontoh readme dari repo ini https://github.com/faisaaditya/retail-two-stage-recsys"; kerangka disetujui ("Setuju, pilih a"). Repo retail hanya dibaca.

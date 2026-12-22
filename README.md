@@ -10,7 +10,7 @@ Under a preregistered test, it could not: personality scores were no better than
 | Hybrid vs popularity, 0 ratings | +0.0070 [−0.0006, +0.0147], not significant after Holm |
 | **LLM test:** LLM rerank vs hybrid, 5 ratings | −0.0104 [−0.0178, −0.0033], significantly worse |
 
-Each test was registered before the test data was opened and ran once, after the models, configuration and code were frozen by hash. Contents: [How it works](#how-it-works) · [What I found](#what-i-found) · [Why I built this](#why-i-built-this) · [Run it](#run-it) · [Demo](#demo) · [Full results](#full-results) · [Layout](#layout) · [Limitations](#limitations-and-next-steps) · [Docs](#docs) · [Data citations](#data-citations-and-terms)
+Each test was registered before the test data was opened and ran once, after the models, configuration and code were frozen by hash. Contents: [How it works](#how-it-works) · [Data at a glance](#data-at-a-glance) · [What I found](#what-i-found) · [Why I built this](#why-i-built-this) · [Run it](#run-it) · [Demo](#demo) · [Full results](#full-results) · [Layout](#layout) · [Limitations](#limitations-and-next-steps) · [Docs](#docs) · [Data citations](#data-citations-and-terms)
 
 ## How it works
 
@@ -39,6 +39,23 @@ Evaluation rules (full version in [docs/PRD.md](docs/PRD.md)):
 - **Metric:** NDCG@10 with rating as gain. Films a user already rated are excluded from candidates.
 - **Statistics:** paired bootstrap (10,000 resamples) gives 95% intervals, with Holm correction across all exploratory intervals.
 - **Freezing:** all 45 models, configuration and code are hashed in `configs/hybrid_frozen.json`; the LLM stage has its own manifest, `configs/llm_rerank_frozen.json` (model weights hash, prompt template hash, batch size, seeds). Every test script refuses to run unless the hashes match, the manifest is committed and the working tree is clean. Each test ran once; nothing was retuned after results were seen.
+
+## Data at a glance
+
+| | |
+| --- | --- |
+| Personality 2018 | 1,819 users (≥ 15 ratings) with Big Five scores; 1,028,751 ratings of 35,196 films, 1997-09-17 to 2019-01-25 |
+| Film metadata | MovieLens 32M genres and tags; 32,902 of the 35,196 films are in MovieLens 32M |
+| Split v6 | 364 cold-start users held out; 1,455 warm users, trained on ratings before T = 2015-10-03 |
+| Training data (warm, before T, deduplicated) | 646,552 ratings by 1,431 users of 24,137 films; density 1.87% |
+| Ratings per training user | median 248, mean 451.8, max 9,284 |
+| Long tail | top 1% of films hold 21.6% of training ratings, top 10% hold 72.6%; 59.3% of films have ≤ 5 ratings |
+| Rating values | mean 3.405 on 0.5–5, most common 4 (24.3%); 36.8% of training ratings are from 2015 |
+| Big Five (warm users, 1–7) | openness highest (mean 5.35), extraversion lowest (3.46); correlations between traits are weak (\|ρ\| ≤ 0.28) |
+| Test rows not seen in training | 26.9% for cold-start users, 39.3% for warm users |
+| Personality vs genre taste (training data only) | significant but weak: about 1.4–1.8 percentage points of variance per genre |
+
+All of this uses training data or counts from the frozen split; no test ratings were read. Details: [docs/eda.md](docs/eda.md) (`scripts/run_eda.py`), [docs/PRD.md](docs/PRD.md) (data and split), [docs/split_v6.md](docs/split_v6.md), [docs/ac1.md](docs/ac1.md).
 
 ## What I found
 
@@ -69,6 +86,7 @@ Main pipeline (no test data):
 ~/venvs/personarec/bin/python scripts/make_embeddings_d13.py  # GPU; needs the 'embed' extra, docs/embedding_d13.md
 ~/venvs/personarec/bin/python scripts/run_content.py      # content candidates, docs/content_candidates.md
 ~/venvs/personarec/bin/python scripts/run_ac1.py          # AC1 (training data only), docs/ac1.md
+~/venvs/personarec/bin/python scripts/run_eda.py          # descriptive statistics (training data only), docs/eda.md
 ~/venvs/personarec/bin/python scripts/run_quiz_validation.py  # quiz generator, validation only, docs/quiz_candidates.md
 ~/venvs/personarec/bin/python scripts/run_hybrid_validation.py  # rankers + freezing (no test data), docs/hybrid.md
 ```
@@ -183,6 +201,7 @@ Written in Indonesian.
 - [docs/PRD.md](docs/PRD.md): problem, data rules, split, metrics, acceptance criteria, decisions
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): dated log of every change and decision
 - [docs/split_v6.md](docs/split_v6.md): frozen split v6 and deduplication
+- [docs/eda.md](docs/eda.md): descriptive statistics of the training data
 - [docs/baseline_popularity.md](docs/baseline_popularity.md), [docs/itemknn.md](docs/itemknn.md): baselines
 - [docs/embedding_d13.md](docs/embedding_d13.md), [docs/content_candidates.md](docs/content_candidates.md): MiniLM embeddings and content candidates
 - [docs/ac1.md](docs/ac1.md): personality vs genre taste (training data only)
